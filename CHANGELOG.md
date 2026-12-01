@@ -6,6 +6,8 @@ All notable changes to this project are listed here. Versions follow
 
 ## [Unreleased]
 
+- Added [`beautifuldevops`](https://github.com/Facta-Dev/beautifuldevops) as the fifteenth implementation; the series now reads fifteen implementations in the README and routing rule. The kit count stays thirteen.
+
 - Nothing yet.
 
 ## [0.1.0] - 2026-12-01

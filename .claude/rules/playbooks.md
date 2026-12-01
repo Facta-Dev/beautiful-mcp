@@ -30,9 +30,9 @@ The set is split into `_PART<n>` files where needed; `PLAYBOOK_MASTER.md` and
 
 ## Cross-repo relationship (1:n)
 
-The playbook set is one contract with fourteen implementations. The **1** is
+The playbook set is one contract with fifteen implementations. The **1** is
 [`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook); the
-**n** are the fourteen Beautiful repositories —
+**n** are the fifteen Beautiful repositories —
 beautiful-j2ee, beautifulandroid, beautifulcli, beautifulelectron,
 beautifulextension, beautifulgo, beautifulios, beautifulmcp, beautifulnodejs,
 beautifulpython, beautifulqt, beautifulreact, beautifulreactnative, and
