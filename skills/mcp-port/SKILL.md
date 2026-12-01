@@ -62,6 +62,10 @@ compared:
   rewritten against the new one (caller's `RequestContext`), and the change is
   listed as deliberate.
 
+No original test suite? Write characterization tests against the old surface
+first — recorded requests and responses — then port those. A port without a
+before-picture cannot prove parity.
+
 ## 3. Map old concepts to the contract
 
 | Old world | New world |
@@ -74,6 +78,9 @@ compared:
 | tools listed in full on connect | `CodeModePolicy off \| hybrid \| on` per tenant/client/model; meta-tools and progressive discovery (§3.4–§3.5) |
 | model receives raw tool prose | reviewed plain-text descriptions, curated upstream text, `untrusted_output` markers (§4.1, §9) |
 | inline discount/filter logic in the tool script | the script stays a thin orchestration over bindings; heavy logic in use cases (§5.1) |
+| HTTP headers or body fields carrying control data (`Idempotency-Key`, `If-Match`/`expectedVersion`) | explicit tool arguments (`idempotency_key`, `expected_version`); transport state is never implicit (§4.1, §5.6) |
+| a caller-supplied dedupe key already in use | `idempotency: Required`, preserving the key's semantics into the use case; otherwise `Derived` (§5.6) |
+| legacy permission names with two segments (e.g. `widgets.archive`) | the target catalog's `module.resource.action`; record the mapping in PORTING.md and add the catalog entry upstream — never rename silently (§6.1, `PLAYBOOK_URLS.md`) |
 
 Anything the old surface had that the contract has no shape for — persistent
 connections, arbitrary file staging, background daemons — becomes a use case

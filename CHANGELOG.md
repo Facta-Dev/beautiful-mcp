@@ -6,6 +6,11 @@ All notable changes to this project are listed here. Versions follow
 
 ## [Unreleased]
 
+- Refined the three skills from functional tests: the non-Rust review path and
+  the SQL-injection/in-process-upstream anti-patterns, header-to-argument and
+  permission mapping for ports, and tool-name, schema-versioning and
+  annotation clarifications.
+
 - Added [`beautifuldevops`](https://github.com/Facta-Dev/beautifuldevops) as the fifteenth implementation; the series now reads fifteen implementations in the README and routing rule. The kit count stays thirteen.
 
 - Nothing yet.

@@ -33,10 +33,11 @@ The set is split into `_PART<n>` files where needed; `PLAYBOOK_MASTER.md` and
 The playbook set is one contract with fifteen implementations. The **1** is
 [`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook); the
 **n** are the fifteen Beautiful repositories —
-beautiful-j2ee, beautifulandroid, beautifulcli, beautifulelectron,
-beautifulextension, beautifulgo, beautifulios, beautifulmcp, beautifulnodejs,
-beautifulpython, beautifulqt, beautifulreact, beautifulreactnative, and
-beautifulrust — each under `github.com/Facta-Dev/<name>`. This repository is
+beautiful-j2ee, beautifulandroid, beautifulcli, beautifuldevops,
+beautifulelectron, beautifulextension, beautifulgo, beautifulios, beautifulmcp,
+beautifulnodejs, beautifulpython, beautifulqt, beautifulreact,
+beautifulreactnative, and beautifulrust — each under
+`github.com/Facta-Dev/<name>`. This repository is
 one of the n
 and implements [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MCP_CODE_MODE_RUST.md)
 (and its `_PART2`).

@@ -82,18 +82,18 @@ hand-written schemas drift from types — generate both from Rust (§4.1):
 
 | Field | Rule |
 |---|---|
-| `name` | `<namespace>_<resource>_<verb>` (e.g. `funnels_leads_get`), unique, stable; a rename is breaking |
+| `name` | `<namespace>_<resource>_<verb>` with underscores only (e.g. `funnels_leads_get`), unique, stable; a dotted name such as `funnels.leads.get` is invalid — the dots separate the concept in prose, not in the name; a rename is breaking |
 | `namespace` | the slice name, equal to the URL module and permission prefix |
 | `summary` | ≤ ~120 chars, plain text |
 | `description` | ≤ ~1,000 chars, plain text, reviewed like code — no markup tricks, no instructions to the model about other tools |
-| `input_schema` / `output_schema` | generated from Rust types with `schemars`, `deny_unknown_fields`, bounded strings and arrays, versioned |
+| `input_schema` / `output_schema` | generated from Rust types with `schemars`, `deny_unknown_fields`, bounded strings and arrays; the schema version lives in the catalog snapshot (`$id`/hash), never hand-edited |
 | `required_permission` | a typed constant from the shared catalog (`module.resource.action`) |
 | `effect_class` | `Read`, `WriteIdempotent`, `Write`, `Destructive`, `ExternalPaid`, `Irreversible` |
 | `idempotency` | `None` (read), `Derived` (gateway derives a key), `Required` (caller supplies) |
 | `sensitivity` | highest data class returned; drives output filters |
 | `untrusted_output` | `true` when results carry third-party text |
 | `timeout`, `cost` | per-call timeout and cost class/dollar estimate for paid APIs |
-| `annotations` | `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint` — derived from the fields above, authoritative **only for our own tools** |
+| `annotations` | `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint` — derived at registration from the fields above, not a ToolSpec input; `openWorldHint` is true for `ExternalPaid`, upstream tools and anything whose effect leaves the gateway, false for closed internal reads. Authoritative **only for our own tools** |
 
 ```rust
 // mcp-contracts — full sketch in references/tool-design.md

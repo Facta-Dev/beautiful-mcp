@@ -88,7 +88,9 @@ Findings in tier 1 or 2 are **must fix**; a server is not shippable with them.
 - **The spec is complete** (§4.1): name namespace-verb-shaped and stable, both
   schemas generated from types, a typed permission constant, an honest effect
   class and idempotency mode, sensitivity, `untrusted_output` when third-party
-  text flows out, timeout and cost for paid APIs.
+  text flows out, timeout and cost for paid APIs. In a raw MCP SDK server with
+  no ToolSpec type, these fields live in the registration metadata or a side
+  table; their absence is a finding, not a formatting preference.
 - **Mutating tools** derive or require an idempotency key and pass it into the
   use case; duplicate calls are tested harmless.
 - **Annotations are derived** from the spec's fields and are never read from
@@ -132,7 +134,10 @@ claims (§18).
    before running anything. When a Rust toolchain is available, run
    `cargo clippy --all-targets --all-features` (with the config from
    `lints/`) and `cargo test` over the reviewed crate; note failures as
-   findings, don't fix them.
+   findings, don't fix them. For a non-Rust server, run the project's own
+   lint, typecheck and test commands instead, and map the contract fields onto
+   its registration surface; a server that cannot carry them is itself a
+   finding.
 2. **Trace authority end to end.** For one representative mutating tool:
    identity → visibility → policy at plan time → policy per call → use-case
    authz → RLS. Any layer missing is a finding.
@@ -160,7 +165,7 @@ Should fix
 Consider
 3. ...
 
-What the code does well
+What the code already does well
 - <contract rules it already follows>
 ```
 
@@ -172,7 +177,9 @@ lines). Mark dated protocol claims with `(verify)` where the playbook does.
 
 ## 8. Anti-pattern cheat sheet (playbook §18)
 
-Reject in review: business logic in handlers or the gateway; authorizing only
+Reject in review: business logic in handlers or the gateway; dynamic SQL or
+string interpolation from tool input inside a handler; third-party handlers
+executed in-process with the host's credentials; authorizing only
 at discovery; running tools as the gateway's service identity; forwarding the
 user's token; ambient authority in scripts; interpreter language limits as the
 only boundary; approving prompts instead of plan hashes; trusting third-party
