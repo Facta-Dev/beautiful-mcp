@@ -6,6 +6,10 @@ All notable changes to this project are listed here. Versions follow
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
+- Refined the three skills from functional tests (non-Rust review path, SQL-injection and in-process-upstream anti-patterns, header/permission/idempotency port rules, tool-name and annotation clarifications) and named beautifuldevops in the routing rule.
+
 - Refined the three skills from functional tests: the non-Rust review path and
   the SQL-injection/in-process-upstream anti-patterns, header-to-argument and
   permission mapping for ports, and tool-name, schema-versioning and
@@ -49,3 +53,4 @@ All notable changes to this project are listed here. Versions follow
 
 [Unreleased]: https://github.com/Facta-Dev/beautifulmcp/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/Facta-Dev/beautifulmcp/releases/tag/v0.1.0
+[0.1.1]: https://github.com/Facta-Dev/beautifulmcp/compare/v0.1.0...v0.1.1

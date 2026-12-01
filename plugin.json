@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "beautiful-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build, review, and port MCP servers and Code Mode runtimes in Rust: three skills distilled from the facta MCP + Code Mode backend playbook (tools as inbound adapters, sandbox with no ambient authority, plan-hash approvals), plus a drop-in clippy config.",
   "author": {
     "name": "Facta-Dev",
@@ -34,7 +34,7 @@
         "capabilities": [
           "Design governed MCP tool surfaces in Rust",
           "Review MCP servers with cited playbook rules",
-          "Port existing MCP servers to the Code Mode contract", 
+          "Port existing MCP servers to the Code Mode contract",
           "Enforce the contract with a proven clippy config"
         ],
         "websiteURL": "https://github.com/Facta-Dev/beautifulmcp",
