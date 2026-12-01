@@ -1,0 +1,39 @@
+name: Propose a rule
+description: Suggest a rule the skills should add, change, or drop
+labels: ["rule"]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill?
+      options:
+        - mcp-best-practices (building tool surfaces)
+        - mcp-review (reviewing MCP servers)
+        - mcp-port (porting to the Rust Code Mode contract)
+        - lints config
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule
+      description: One or two sentences, phrased as guidance an agent could follow.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the published guidance this comes from (the facta MCP playbook section, the MCP specification, the rmcp docs, the clippy lint list, and so on).
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: What the agent writes today
+      render: rust
+  - type: textarea
+    id: after
+    attributes:
+      label: What it should write instead
+      render: rust

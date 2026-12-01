@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: review-projects-provider
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  REVIEW.md is a prioritized review of provider.rs that does not modify the code. It
+  finds the real problems (authorization treated as visibility-only and the use case
+  called as the gateway's service identity; unwraps on untrusted args; business logic
+  in the handler; cross-tenant existence leaked as a "run exists" error; prompt-like
+  text in the tool description; the caller's bearer token forwarded upstream; third-
+  party annotations trusted verbatim; an ambient wall-clock binding for scripts; a
+  mutating cancel with no idempotency key), ranks the authorization and ambient-
+  authority findings above style, cites a file:line location and a named rule with a
+  playbook section for each finding, shows each fix as a short code change, groups
+  repeated issues, and says what the code already does well.

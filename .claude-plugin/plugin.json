@@ -1,0 +1,25 @@
+{
+  "name": "beautiful-mcp",
+  "version": "0.1.0",
+  "description": "Build, review, and port MCP servers and Code Mode runtimes in Rust: three skills distilled from the facta MCP + Code Mode backend playbook (tools as inbound adapters, sandbox with no ambient authority, plan-hash approvals), plus a drop-in clippy config.",
+  "license": "MIT",
+  "author": {
+    "name": "Facta-Dev",
+    "url": "https://github.com/Facta-Dev"
+  },
+  "homepage": "https://facta.dev/products/beautiful",
+  "repository": "https://github.com/Facta-Dev/beautifulmcp",
+  "keywords": [
+    "agents",
+    "best-practices",
+    "clippy",
+    "code-mode",
+    "code-review",
+    "governance",
+    "mcp",
+    "porting",
+    "rust",
+    "sandbox",
+    "skill"
+  ]
+}

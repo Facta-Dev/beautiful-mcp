@@ -1,0 +1,3 @@
+# Keep GitHub's language bar honest: the icon generator is a one-off art
+# script, not part of the project.
+assets/icon.py linguist-vendored

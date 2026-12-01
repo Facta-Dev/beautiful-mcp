@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: add-lead-tool
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  funnels.rs gains a MoveStageTool provider registration for funnels_leads_move_stage
+  that follows the existing funnels_leads_get pattern: a complete ToolSpec
+  (WriteIdempotent effect class, Derived idempotency, FUNNELS_LEADS_UPDATE permission,
+  Confidential sensitivity), a schema-validated MoveStageArgs with
+  deny_unknown_fields, a handler that only validates, forwards the caller's
+  RequestContext and the derived idempotency key into the use case, and maps every
+  Outcome variant to the matching ToolOutcome. No business logic lands in the
+  handler and no new ambient capability or dependency appears.

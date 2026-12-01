@@ -1,0 +1,408 @@
+<p align="center">
+  <img src="assets/icon.png" alt="Beautiful MCP: a bracket-and-node glyph for the tool catalog" width="160">
+</p>
+
+# Beautiful MCP
+
+Three standard [Agent Skills](https://agentskills.io) and a lints config that
+teach coding agents to build, review, and port **MCP servers and Code Mode
+runtimes in Rust**:
+
+- **`mcp-best-practices`** loads whenever an agent adds an MCP tool, a
+  ToolSpec, a meta-tool, a sandboxed runtime, or governance config, and steers
+  it toward tools as inbound adapters, no ambient authority in the sandbox, and
+  plan-hash approvals.
+- **`mcp-review`** reviews an MCP tool surface, sandbox runtime, or governance
+  config — a provider file, a policy engine, a diff — and writes a prioritized
+  report where every finding cites the playbook rule it breaks and shows the
+  fix.
+- **`mcp-port`** ports an existing MCP server or tool surface — TypeScript/Node
+  SDK servers, Python servers, hand-rolled JSON-RPC, REST tool wrappers — into
+  the Rust Code Mode contract, porting the original tests first.
+- **`lints/`** is a drop-in clippy configuration that enforces the
+  machine-checkable Rust discipline the contract requires, with a harness that
+  proves every lint fires.
+
+They work with Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI,
+and any other agent that reads the Agent Skills format. The three skills teach
+and enforce the Rust MCP + Code Mode contract; they are not the product itself
+— no MCP server ships in this repository.
+
+## The playbooks
+
+These skills are the runnable, machine-checked enforcement of the
+[facta playbooks](https://github.com/Facta-Dev/ai-coding-playbook). Start with
+[`PLAYBOOK_MASTER.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MASTER.md) — the catalog, precedence and
+cross-playbook invariants — then read
+[`PLAYBOOK_MCP_CODE_MODE_RUST.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MCP_CODE_MODE_RUST.md)
+and its
+[`PART2`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MCP_CODE_MODE_RUST_PART2.md)
+for this stack, and use this repository as the worked example. The set has the
+master plus the platform playbooks indexed in the playbook set's README §3,
+split into `_PART<n>` files where needed; the repository also ships thirteen
+runnable kits (Go, Rust, Node.js, Python, Java, extension, desktop,
+desktop-electron, React Native, Android, iOS, frontend, CLI), the
+model-routing guide and the instruction-budget tooling. The shared contracts
+(`PLAYBOOK_URLS.md`, `PLAYBOOK_TESTS.md`, `PLAYBOOK_SECURITY.md`,
+`PLAYBOOK_AUDIT.md`, `PLAYBOOK_CLAUDE_CODE.md`) apply across the series.
+
+This repository is one of the fourteen implementations of the single playbook
+set (the **1:n** series: `ai-coding-playbook` is the 1, the Beautiful
+repositories are the n). It implements
+`PLAYBOOK_MCP_CODE_MODE_RUST.md`; the playbook governs this repository, and
+implementation gaps are reported upstream. The rule is in
+[`PLAYBOOK_MASTER_PART3.md` §12](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MASTER_PART3.md).
+
+Before this repository's build, review or port skills run, a system or change
+is designed under [`PLAYBOOK_BLUEPRINT.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_BLUEPRINT.md): the user-scope
+`blueprint` skill interviews, locks the stack, and hands off a self-contained
+bundle naming this repository as the implementation.
+
+## What the skills cover
+
+Every rule in the skills is distilled from the playbook, and each section
+cites the playbook section it restates:
+
+- **Tools as inbound adapters.** A ToolSpec declares a schema, a required
+  permission and an effect class, and calls a use case — nothing more; the
+  `mcp-best-practices` skill carries the full field-by-field contract
+  (`name`, `namespace`, `summary`, `description`, schemars-generated schemas
+  with `deny_unknown_fields`, `required_permission`, `effect_class`,
+  `idempotency`, `sensitivity`, `untrusted_output`, `timeout`, `cost`, and
+  derived MCP annotations).
+- **Progressive discovery.** `tools/list` under Code Mode carries only the
+  meta-tools — `search_tools`, `read_tool_file`, `get_tool_docs`,
+  `execute_tool_code`, `get_task` — so context cost tracks what the agent
+  uses, not what exists.
+- **The sandbox.** No filesystem, network, environment, clock, randomness or
+  credentials unless explicitly bound; tiers S1 (hardened worker process),
+  S2 (Wasm under wasmtime), S3 (microVM); limits enforced at VM and process
+  level with typed errors (`FuelExhausted`, `Timeout`, `MemoryLimit`,
+  `CallBudget`, `OutputLimit`, `PolicyDenied`, `UpstreamFailure`,
+  `ValidationFailed`).
+- **Governance.** Effect-class decision defaults, auto-execute allowlists,
+  and plan-hash approvals: dry-run yields a plan, a human approves **that
+  plan hash**, `run` re-checks policy per call and fails closed on any
+  deviation. Single-use tokens bind plan, principal, expiry and use.
+- **Journal, idempotency, replay.** Every tool call journaled append-only;
+  mutating calls carry derived idempotency keys; executions replay without
+  repeating effects.
+- **Layered authorization.** Visibility filter → policy → per-call re-check →
+  use-case authorization → RLS; cross-tenant existence returns `NotFound`;
+  no token passthrough; upstream credentials stay in host-side bindings.
+- **Untrusted third-party descriptions.** Curated, pinned, re-approved on
+  drift; annotations from other servers are untrusted claims.
+- **Direct/hybrid/Code Mode fallback** per tenant, client and model, and
+  token-plus-accuracy measurement — a token saving that costs accuracy is a
+  regression.
+- **Rust discipline.** `#![forbid(unsafe_code)]` outside the reviewed
+  `sandbox-os` crate, typed errors, strict deserialization, no panics on
+  untrusted input, locked audited dependencies.
+
+The dated protocol claims (MCP 2026-07-28, `rmcp` status, dialect options)
+carry the playbook's `(verify)` marks — check the spec and the pinned crate
+versions before relying on them.
+
+## Agent kit (Claude Code)
+
+This repo carries the `mcp` kit plane from
+[`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook):
+`.claude/agents`, `.claude/skills`, `.claude/commands`, and the
+`model-routing:ollama` block in `CLAUDE.md`.
+
+Verify or repair the wiring from the playbook checkout:
+
+```
+bash ai-coding-playbook/scripts/claude-kit/configure-repo.sh . --check
+```
+
+`configure-repo.sh` is idempotent, never deletes, and backs up
+`.claude/settings.json` under `.claude/backups/` before any merge.
+
+## Install
+
+Each skill is a folder under `skills/`: `mcp-best-practices/`, `mcp-review/`,
+and `mcp-port/`. Every option below puts those folders where your agent looks
+for skills. Install all three; the review and port skills lean on the
+best-practices skill for the contract.
+
+### Any agent, one command
+
+The [`skills`](https://github.com/vercel-labs/skills) installer supports most
+agents (Node 22.20 or later):
+
+```bash
+npx skills add Facta-Dev/beautifulmcp
+```
+
+Add `-g` to install for your user instead of the current project, or
+`-a <agent>` to pick an agent, such as `-a codex` or `-a cursor`.
+
+### Claude Code
+
+Install it as a plugin so updates arrive with one command:
+
+```bash
+claude plugin install beautiful-mcp --marketplace Facta-Dev/beautifulmcp
+```
+
+Inside a session, the same thing is:
+
+```
+/plugin marketplace add Facta-Dev/beautifulmcp
+/plugin install beautiful-mcp@beautiful-mcp
+```
+
+This installs all three skills. They appear as
+`/beautiful-mcp:mcp-best-practices`, `/beautiful-mcp:mcp-review`, and
+`/beautiful-mcp:mcp-port`, though you rarely need to call them, since they
+trigger on their own. To try it for one session without installing, clone the
+repo and run `claude --plugin-dir ./beautifulmcp`.
+
+### OpenAI Codex
+
+Install it as a plugin:
+
+```bash
+codex plugin marketplace add Facta-Dev/beautifulmcp
+codex plugin add beautiful-mcp@beautiful-mcp
+```
+
+This installs all three skills as `beautiful-mcp:mcp-best-practices`,
+`beautiful-mcp:mcp-review`, and `beautiful-mcp:mcp-port`. The same package
+works in the ChatGPT desktop app.
+
+### GitHub Copilot
+
+With GitHub CLI 2.90 or later:
+
+```bash
+gh skill install Facta-Dev/beautifulmcp mcp-best-practices
+gh skill install Facta-Dev/beautifulmcp mcp-review
+gh skill install Facta-Dev/beautifulmcp mcp-port
+```
+
+This installs into the current project by default. Add `--scope user` to
+install for your user, or `--agent <name>` to install for a different agent.
+
+### Gemini CLI
+
+```bash
+gemini skills install https://github.com/Facta-Dev/beautifulmcp --path skills/mcp-best-practices
+gemini skills install https://github.com/Facta-Dev/beautifulmcp --path skills/mcp-review
+gemini skills install https://github.com/Facta-Dev/beautifulmcp --path skills/mcp-port
+```
+
+### Cursor or anything else: copy the folder
+
+Clone the repo and copy the three skill folders into your agent's skills
+directory. Most agents now read the shared `.agents/skills/` location:
+
+```bash
+git clone https://github.com/Facta-Dev/beautifulmcp
+mkdir -p ~/.agents/skills
+cp -R beautifulmcp/skills/mcp-* ~/.agents/skills/
+```
+
+| Agent | User directory | Project directory |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| OpenAI Codex | `~/.agents/skills/` | `.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` or `~/.agents/skills/` | `.github/skills/` or `.agents/skills/` |
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` | `.cursor/skills/` or `.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` | `.agents/skills/` |
+
+Claude Code does not read `.agents/skills/`, so use its own directory or the
+plugin. Restart the agent if the skill doesn't show up right away.
+
+### claude.ai
+
+claude.ai takes one zip per skill, with the skill folder as the zip root:
+
+```bash
+cd skills
+zip -r ../mcp-best-practices.zip mcp-best-practices -x '*.DS_Store' -x '*/evals/*'
+zip -r ../mcp-review.zip mcp-review -x '*.DS_Store' -x '*/evals/*'
+zip -r ../mcp-port.zip mcp-port -x '*.DS_Store' -x '*/evals/*'
+```
+
+Upload each under **Customize > Skills**. Code execution must be enabled
+first.
+
+## Reviewing an MCP server
+
+Ask your agent to review a provider file, a runtime adapter, a governance
+config, or a diff — for example "review this tool provider" or "is this MCP
+gateway governed right?". The `mcp-review` skill ranks authorization and
+ambient-authority findings above style, cites `file:line` and the playbook
+section for every finding, shows each fix as a short code change, and ends
+with what the code already does well.
+
+[`examples/review-mcp-server.md`](examples/review-mcp-server.md) is a full
+worked review the skill produced for a provider assembled from the eval-case
+fixture patterns.
+
+## Enforcing the rules with clippy
+
+The skills teach the rules; the lints keep them from slipping back in. Copy
+[`lints/clippy.toml`](lints/clippy.toml) next to your `Cargo.toml` and paste
+the `[lints]` block from [`lints/lints.toml`](lints/lints.toml) into it, then
+run:
+
+```bash
+cargo clippy --all-targets --all-features -- -D warnings
+```
+
+It flags `unwrap()` outside tests, `unsafe` blocks without a `// SAFETY:`
+comment, `#[allow]` without a reason, any `bool` function parameter, silent
+lossy `as` casts, missing `# Errors` and `# Panics` docs, `assert!` without a
+message, exported enums that aren't `#[non_exhaustive]`, and leftover `dbg!`
+and `todo!`. Lints marked `[lib]` in the file are for libraries, and
+applications can drop them.
+
+Every lint in the table is proven to fire. [`lints/check/`](lints/check/src/lib.rs) is a small crate
+with one deliberate violation per lint, and this script runs clippy on it from
+the repo root:
+
+```bash
+bash scripts/check-lints.sh
+```
+
+It fails if a lint stops firing, if something unexpected fires, or if the
+check crate's copy of the table drifts from `lints/lints.toml`.
+`allow_attributes` and `allow_attributes_without_reason` need
+`rust-version = "1.81"` or later, because clippy switches them off for crates
+that can't use `#[expect]`.
+
+## Layout
+
+```
+beautifulmcp/
+├── .claude-plugin/
+│   ├── plugin.json         Claude Code plugin manifest
+│   └── marketplace.json    lets this repo act as its own marketplace
+├── .agents/plugins/
+│   └── marketplace.json    the same, for Codex
+├── plugin.json             Codex and ChatGPT plugin manifest
+├── assets/icon.png         plugin icon for Codex and ChatGPT
+├── skills/
+│   ├── mcp-best-practices/   writing skill, with playbook digests in references/
+│   ├── mcp-review/           review skill
+│   └── mcp-port/             porting skill
+├── lints/
+│   ├── lints.toml            [lints] block for Cargo.toml
+│   ├── clippy.toml           clippy thresholds
+│   └── check/                one deliberate violation per lint
+├── scripts/
+│   ├── check-skill.py        validates skills, evals, and manifests
+│   ├── check-lints.sh        proves every lint in the table fires
+│   ├── check-examples.py     compiles every Rust example in the docs
+│   ├── examples.json         context that lets fragment examples compile
+│   ├── package-openai-plugin.py   builds the ChatGPT / Codex directory ZIP
+│   └── hooks/                Claude Code kit hooks (cost sync, guard, graph sync)
+├── examples/
+│   └── review-mcp-server.md  a full worked review report
+├── tests/                    the gates, tested
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── PRIVACY.md
+└── README.md
+```
+
+## Testing the skills
+
+`skills/*/evals/` holds one test case per skill in the layout
+`claude plugin eval` reads: a tool-authoring task following an existing
+provider (`mcp-best-practices`), a review of a provider with planted contract
+violations (`mcp-review`), and a port of a TypeScript tool server with its
+original test suite (`mcp-port`). Each case has the prompt, a description of a
+good result, and one assertion per file under `graders/`. Run a case with and
+without the skill from the skill's directory:
+
+```bash
+claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
+```
+
+These are real model runs and are billed.
+
+## Updating
+
+Edit the skill, bump `version` in both `.claude-plugin/plugin.json` and
+`plugin.json` (the checker fails if they differ), commit, and push. Claude
+Code plugin users pick up the new version with:
+
+```bash
+claude plugin update beautiful-mcp
+```
+
+Codex users refresh the marketplace with:
+
+```bash
+codex plugin marketplace upgrade beautiful-mcp
+```
+
+Anyone who copied the folder or used an installer re-runs the install
+command. Record each release in [CHANGELOG.md](CHANGELOG.md).
+
+Validate before pushing:
+
+```bash
+python3 scripts/check-skill.py
+python3 scripts/check-examples.py
+bash scripts/check-lints.sh
+python3 -I -m unittest discover -s tests -t .
+claude plugin validate .
+```
+
+To publish a release to the ChatGPT / Codex Plugins Directory, build the
+upload:
+
+```bash
+python3 scripts/package-openai-plugin.py
+```
+
+This writes `dist/beautiful-mcp-<version>.zip` with the manifest, the skills
+and their references, the icon, the license, and the privacy policy, but not
+the eval cases. Upload it at
+[platform.openai.com/plugins](https://platform.openai.com/plugins) from a
+verified developer account, as described in OpenAI's
+[submission guide](https://developers.openai.com/plugins/deploy/submission).
+
+## Contributing
+
+Issues and pull requests are welcome. Every rule needs a source; see
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a rule, report a review
+false positive, or add an eval case.
+
+## Sources and attribution
+
+The guidance in the skills is a synthesis of
+[`PLAYBOOK_MCP_CODE_MODE_RUST.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MCP_CODE_MODE_RUST.md)
+and its
+[`PART2`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MCP_CODE_MODE_RUST_PART2.md),
+written for this project; the digests in
+`skills/mcp-best-practices/references/` restate the playbook in condensed form
+and link back to it. Read the playbook for the full reasoning. The skill text,
+the digests, the check scripts, and the icon generator in this repository are
+MIT licensed (see [LICENSE](LICENSE)).
+
+## Siblings
+
+Beautiful MCP is part of the Beautiful series for the facta playbooks:
+[beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee),
+[beautifulandroid](https://github.com/Facta-Dev/beautifulandroid),
+[beautifulcli](https://github.com/Facta-Dev/beautifulcli),
+[beautifulelectron](https://github.com/Facta-Dev/beautifulelectron),
+[beautifulextension](https://github.com/Facta-Dev/beautifulextension),
+[beautifulgo](https://github.com/Facta-Dev/beautifulgo),
+[beautifulios](https://github.com/Facta-Dev/beautifulios),
+[beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs),
+[beautifulpython](https://github.com/Facta-Dev/beautifulpython),
+[beautifulqt](https://github.com/Facta-Dev/beautifulqt),
+[beautifulreact](https://github.com/Facta-Dev/beautifulreact),
+[beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative),
+[beautifulrust](https://github.com/Facta-Dev/beautifulrust).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

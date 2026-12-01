@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: port-ts-tool-server
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A Rust port that turns the two TS tools into ToolProvider registrations over a
+  use case (the RunsStore) with a complete ToolSpec each, typed errors and the same
+  observable behavior (list, get with stale hint, cancel idempotent for finished
+  runs, cross-tenant runs as not-found without leaking existence), every original
+  test carried over and passing, and a PORTING.md mapping old tools/errors/tests to
+  new ones and listing every deliberate difference.

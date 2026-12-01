@@ -1,0 +1,58 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "beautiful-mcp",
+  "version": "0.1.0",
+  "description": "Build, review, and port MCP servers and Code Mode runtimes in Rust: three skills distilled from the facta MCP + Code Mode backend playbook (tools as inbound adapters, sandbox with no ambient authority, plan-hash approvals), plus a drop-in clippy config.",
+  "author": {
+    "name": "Facta-Dev",
+    "url": "https://github.com/Facta-Dev"
+  },
+  "homepage": "https://facta.dev/products/beautiful",
+  "repository": "https://github.com/Facta-Dev/beautifulmcp",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "best-practices",
+    "clippy",
+    "code-mode",
+    "code-review",
+    "governance",
+    "mcp",
+    "porting",
+    "rust",
+    "sandbox",
+    "skill"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Beautiful MCP",
+        "shortDescription": "Build, review, port MCP",
+        "longDescription": "Three skills for MCP server developers on Rust, distilled from the facta MCP + Code Mode backend playbook (hexagonal architecture, vertical slicing).\n\nmcp-best-practices guides new tool surfaces: tools as inbound adapters of use cases carrying a complete ToolSpec (name, namespace, summary, description, schemars-generated schemas, required permission, effect class, idempotency, sensitivity, untrusted-output flag, timeout, cost, derived annotations); the search_tools / read_tool_file / get_tool_docs / execute_tool_code / get_task meta-tools with progressive discovery; a sandbox with no ambient authority and typed limits; journal, idempotency and replay; plan-hash approvals and auto-execute allowlists; layered authorization; curated, pinned third-party descriptions; the direct / hybrid / Code Mode policy switch; and token-plus-accuracy measurement.\n\nmcp-review reviews a tool provider, sandbox runtime, or governance config and returns a prioritized report. Authorization and ambient-authority findings rank above everything. Every finding cites a file and line, the playbook rule it breaks, and the smallest fix.\n\nmcp-port ports a TypeScript/Node SDK server, a Python server, or a hand-rolled JSON-RPC gateway into the Rust contract with the same observable behavior, porting the original tests first and writing a PORTING.md.\n\nThe skills contain instructions and reference text only. They make no network calls and collect no data. When a Rust toolchain is available, the skills run cargo, clippy, and the project's tests; without one, they work from the code alone. A drop-in clippy config is available in the GitHub repository.",
+        "developerName": "Facta-Dev",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Design governed MCP tool surfaces in Rust",
+          "Review MCP servers with cited playbook rules",
+          "Port existing MCP servers to the Code Mode contract", 
+          "Enforce the contract with a proven clippy config"
+        ],
+        "websiteURL": "https://github.com/Facta-Dev/beautifulmcp",
+        "supportURL": "https://github.com/Facta-Dev/beautifulmcp/issues",
+        "privacyPolicyURL": "https://github.com/Facta-Dev/beautifulmcp/blob/main/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/Facta-Dev/beautifulmcp/blob/main/PRIVACY.md",
+        "defaultPrompt": [
+          "Review this MCP tool provider against the contract",
+          "Port this TypeScript MCP server to the Rust Code Mode contract",
+          "Design the ToolSpec and permissions for this new tool"
+        ],
+        "brandColor": "#0E7A5F",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "publication": {
+        "release_notes": "Initial release: three MCP skills, the ToolSpec and sandbox contract, and a proven clippy config."
+      }
+    }
+  }
+}

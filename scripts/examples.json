@@ -1,0 +1,104 @@
+{
+  "_comment": [
+    "Context that lets each Rust block in the docs compile on its own. Read by",
+    "scripts/check-examples.py. A file's prelude goes in front of every block in that",
+    "file. A block's template wraps it: {code} is replaced by the block. Blocks are",
+    "numbered from 1 in the order they appear, and first_line must match the block's",
+    "first non-blank line, so adding, moving, or editing a block fails the check until",
+    "this file is updated. Use skip, with a reason, only for a block that cannot compile",
+    "on its own. Blocks with no entry are compiled as they are."
+  ],
+  "files": {
+    "skills/mcp-best-practices/SKILL.md": {
+      "prelude": [
+        "#[derive(Debug)]",
+        "pub struct DenyReason;",
+        "#[derive(Debug)]",
+        "pub struct ApprovalReason;"
+      ],
+      "blocks": {
+        "1": {
+          "first_line": "// mcp-contracts — full sketch in references/tool-design.md",
+          "skip": "needs the schemars and serde crates; the generated crate has no dependencies"
+        },
+        "2": {
+          "first_line": "#[async_trait::async_trait]",
+          "skip": "needs the async-trait and serde_json crates; the generated crate has no dependencies"
+        }
+      }
+    },
+    "skills/mcp-best-practices/references/tool-design.md": {
+      "prelude": [
+        "pub struct ToolRegistry;"
+      ],
+      "blocks": {
+        "1": {
+          "first_line": "// mcp-contracts — sketch; schemars/serde crates are required dependencies",
+          "skip": "needs the schemars, serde, and uuid crates; the generated crate has no dependencies"
+        },
+        "3": {
+          "first_line": "// slices/funnels/adapters-mcp — sketch",
+          "skip": "needs the schemars, serde, uuid, async-trait, and serde_json crates; the generated crate has no dependencies"
+        }
+      }
+    },
+    "skills/mcp-best-practices/references/sandbox-and-approvals.md": {
+      "prelude": [
+        "#[derive(Debug)]",
+        "pub struct ApprovalReason;",
+        "#[derive(Debug)]",
+        "pub struct DenyReason;",
+        "pub struct Principal;",
+        "pub struct ToolSpec;",
+        "pub struct PlanContext;"
+      ],
+      "blocks": {}
+    },
+    "skills/mcp-best-practices/references/rust-mcp-stack.md": {
+      "blocks": {
+        "1": {
+          "first_line": "let registry = ToolRegistry::build(&[&funnels_provider, &projects_provider])?;",
+          "skip": "needs the rmcp, axum, and tower crates and the platform's adapter API; the generated crate has no dependencies (sketched against the playbook's Appendix H)"
+        }
+      }
+    },
+    "examples/review-mcp-server.md": {
+      "prelude": [
+        "#[derive(Debug)]",
+        "pub struct DenyReason;",
+        "#[derive(Debug)]",
+        "pub struct ApprovalReason;"
+      ],
+      "blocks": {
+        "1": {
+          "first_line": "let inner_ctx = RequestContext::service_identity();",
+          "skip": "statements quoted from inside the reviewed function body"
+        },
+        "2": {
+          "first_line": "match (self.use_case)(ctx, a) {",
+          "skip": "a one-line fix whose enclosing function is not shipped here"
+        },
+        "3": {
+          "first_line": "// The registry visibility filter is the authorization gate: tools a principal",
+          "skip": "doc comments quoted from the reviewed code, no statements"
+        },
+        "4": {
+          "first_line": "authorization: &ctx.bearer_token,",
+          "skip": "a struct-literal fragment from inside the reviewed function"
+        },
+        "5": {
+          "first_line": "let run_id = args[\"run_id\"].as_str().unwrap().to_string();",
+          "skip": "needs the serde_json crate; the generated crate has no dependencies"
+        },
+        "6": {
+          "first_line": "#[derive(serde::Deserialize)]",
+          "skip": "needs the serde crate; the generated crate has no dependencies"
+        },
+        "7": {
+          "first_line": "Outcome::Conflict(_) => {",
+          "skip": "a single match arm quoted from the reviewed match"
+        }
+      }
+    }
+  }
+}
