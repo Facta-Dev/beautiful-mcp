@@ -1,10 +1,10 @@
 ---
-name: "ship"
+name: "release-prep"
 description: "Cuts an <app> release: bumps Cargo.toml [workspace.package] version from conventional commits, prepends CHANGELOG.md, and opens one release PR — never commits Cargo.lock from the skeleton context."
 division: core
 ---
 
-# <app> ship skill
+# <app> release-prep skill
 
 > Reusable workflow for cutting an <app> release PR. An agent invokes this
 > skill; the agent supplies the role, the skill supplies the workflow.
