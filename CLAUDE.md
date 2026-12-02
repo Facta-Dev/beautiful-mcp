@@ -1,4 +1,4 @@
-# beautifulmcp — agent instructions
+# beautiful-mcp — agent instructions
 
 ## Model routing (Claude Code + Ollama)
 

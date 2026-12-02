@@ -1,4 +1,4 @@
-# MEMORY.md — beautifulmcp
+# MEMORY.md — beautiful-mcp
 
 Durable operational memory for this repo: decisions, constraints and
 pointers. One fact per line under the right heading; no transcripts, no
@@ -37,7 +37,7 @@ knowledge-sync hook keeps both fresh after edits.
 ## Pointers
 
 - Playbooks: `ai-coding-playbook/PLAYBOOK_MCP_CODE_MODE_RUST.md` (+`_PART2`).
-- Sibling with the stricter checker guards: `beautifulcli/scripts/`.
+- Sibling with the stricter checker guards: `beautiful-cli/scripts/`.
 - Eval layout: `case.yaml` (`schema_version`, `name`, `expected_outcome`),
   `prompt.md` (tags/max_turns/timeout_seconds), `graders/NN-slug.md`
   (type/focus/weight), `files/` + `place-files.sh`.

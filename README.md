@@ -132,7 +132,7 @@ The [`skills`](https://github.com/vercel-labs/skills) installer supports most
 agents (Node 22.20 or later):
 
 ```bash
-npx skills add Facta-Dev/beautifulmcp
+npx skills add Facta-Dev/beautiful-mcp
 ```
 
 Add `-g` to install for your user instead of the current project, or
@@ -143,13 +143,13 @@ Add `-g` to install for your user instead of the current project, or
 Install it as a plugin so updates arrive with one command:
 
 ```bash
-claude plugin install beautiful-mcp --marketplace Facta-Dev/beautifulmcp
+claude plugin install beautiful-mcp --marketplace Facta-Dev/beautiful-mcp
 ```
 
 Inside a session, the same thing is:
 
 ```
-/plugin marketplace add Facta-Dev/beautifulmcp
+/plugin marketplace add Facta-Dev/beautiful-mcp
 /plugin install beautiful-mcp@beautiful-mcp
 ```
 
@@ -157,14 +157,14 @@ This installs all three skills. They appear as
 `/beautiful-mcp:mcp-best-practices`, `/beautiful-mcp:mcp-review`, and
 `/beautiful-mcp:mcp-port`, though you rarely need to call them, since they
 trigger on their own. To try it for one session without installing, clone the
-repo and run `claude --plugin-dir ./beautifulmcp`.
+repo and run `claude --plugin-dir ./beautiful-mcp`.
 
 ### OpenAI Codex
 
 Install it as a plugin:
 
 ```bash
-codex plugin marketplace add Facta-Dev/beautifulmcp
+codex plugin marketplace add Facta-Dev/beautiful-mcp
 codex plugin add beautiful-mcp@beautiful-mcp
 ```
 
@@ -177,9 +177,9 @@ works in the ChatGPT desktop app.
 With GitHub CLI 2.90 or later:
 
 ```bash
-gh skill install Facta-Dev/beautifulmcp mcp-best-practices
-gh skill install Facta-Dev/beautifulmcp mcp-review
-gh skill install Facta-Dev/beautifulmcp mcp-port
+gh skill install Facta-Dev/beautiful-mcp mcp-best-practices
+gh skill install Facta-Dev/beautiful-mcp mcp-review
+gh skill install Facta-Dev/beautiful-mcp mcp-port
 ```
 
 This installs into the current project by default. Add `--scope user` to
@@ -188,9 +188,9 @@ install for your user, or `--agent <name>` to install for a different agent.
 ### Gemini CLI
 
 ```bash
-gemini skills install https://github.com/Facta-Dev/beautifulmcp --path skills/mcp-best-practices
-gemini skills install https://github.com/Facta-Dev/beautifulmcp --path skills/mcp-review
-gemini skills install https://github.com/Facta-Dev/beautifulmcp --path skills/mcp-port
+gemini skills install https://github.com/Facta-Dev/beautiful-mcp --path skills/mcp-best-practices
+gemini skills install https://github.com/Facta-Dev/beautiful-mcp --path skills/mcp-review
+gemini skills install https://github.com/Facta-Dev/beautiful-mcp --path skills/mcp-port
 ```
 
 ### Cursor or anything else: copy the folder
@@ -199,9 +199,9 @@ Clone the repo and copy the three skill folders into your agent's skills
 directory. Most agents now read the shared `.agents/skills/` location:
 
 ```bash
-git clone https://github.com/Facta-Dev/beautifulmcp
+git clone https://github.com/Facta-Dev/beautiful-mcp
 mkdir -p ~/.agents/skills
-cp -R beautifulmcp/skills/mcp-* ~/.agents/skills/
+cp -R beautiful-mcp/skills/mcp-* ~/.agents/skills/
 ```
 
 | Agent | User directory | Project directory |
@@ -277,7 +277,7 @@ that can't use `#[expect]`.
 ## Layout
 
 ```
-beautifulmcp/
+beautiful-mcp/
 ├── .claude-plugin/
 │   ├── plugin.json         Claude Code plugin manifest
 │   └── marketplace.json    lets this repo act as its own marketplace
@@ -390,19 +390,19 @@ MIT licensed (see [LICENSE](LICENSE)).
 
 Beautiful MCP is part of the Beautiful series for the facta playbooks:
 [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee),
-[beautifulandroid](https://github.com/Facta-Dev/beautifulandroid),
-[beautifulcli](https://github.com/Facta-Dev/beautifulcli),
-[beautifuldevops](https://github.com/Facta-Dev/beautifuldevops),
-[beautifulelectron](https://github.com/Facta-Dev/beautifulelectron),
-[beautifulextension](https://github.com/Facta-Dev/beautifulextension),
-[beautifulgo](https://github.com/Facta-Dev/beautifulgo),
-[beautifulios](https://github.com/Facta-Dev/beautifulios),
-[beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs),
-[beautifulpython](https://github.com/Facta-Dev/beautifulpython),
-[beautifulqt](https://github.com/Facta-Dev/beautifulqt),
-[beautifulreact](https://github.com/Facta-Dev/beautifulreact),
-[beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative),
-[beautifulrust](https://github.com/Facta-Dev/beautifulrust).
+[beautiful-android](https://github.com/Facta-Dev/beautiful-android),
+[beautiful-cli](https://github.com/Facta-Dev/beautiful-cli),
+[beautiful-devops](https://github.com/Facta-Dev/beautiful-devops),
+[beautiful-electron](https://github.com/Facta-Dev/beautiful-electron),
+[beautiful-extension](https://github.com/Facta-Dev/beautiful-extension),
+[beautiful-go](https://github.com/Facta-Dev/beautiful-go),
+[beautiful-ios](https://github.com/Facta-Dev/beautiful-ios),
+[beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs),
+[beautiful-python](https://github.com/Facta-Dev/beautiful-python),
+[beautiful-qt](https://github.com/Facta-Dev/beautiful-qt),
+[beautiful-react](https://github.com/Facta-Dev/beautiful-react),
+[beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native),
+[beautiful-rust](https://github.com/Facta-Dev/beautiful-rust).
 
 ## License
 

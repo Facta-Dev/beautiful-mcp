@@ -23,6 +23,6 @@ build servers that keep credentials in host-side bindings, out of scripts,
 logs, and model-visible output — but any server you build with them is yours,
 and its privacy behavior is governed by your deployment, not this policy.
 
-Questions go to [GitHub issues](https://github.com/Facta-Dev/beautifulmcp/issues).
+Questions go to [GitHub issues](https://github.com/Facta-Dev/beautiful-mcp/issues).
 This policy changes only through commits to this file, which keep its full
 history.

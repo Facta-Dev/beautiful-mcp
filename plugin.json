@@ -8,7 +8,7 @@
     "url": "https://github.com/Facta-Dev"
   },
   "homepage": "https://facta.dev/products/beautiful",
-  "repository": "https://github.com/Facta-Dev/beautifulmcp",
+  "repository": "https://github.com/Facta-Dev/beautiful-mcp",
   "license": "MIT",
   "keywords": [
     "agents",
@@ -37,10 +37,10 @@
           "Port existing MCP servers to the Code Mode contract",
           "Enforce the contract with a proven clippy config"
         ],
-        "websiteURL": "https://github.com/Facta-Dev/beautifulmcp",
-        "supportURL": "https://github.com/Facta-Dev/beautifulmcp/issues",
-        "privacyPolicyURL": "https://github.com/Facta-Dev/beautifulmcp/blob/main/PRIVACY.md",
-        "termsOfServiceURL": "https://github.com/Facta-Dev/beautifulmcp/blob/main/PRIVACY.md",
+        "websiteURL": "https://github.com/Facta-Dev/beautiful-mcp",
+        "supportURL": "https://github.com/Facta-Dev/beautiful-mcp/issues",
+        "privacyPolicyURL": "https://github.com/Facta-Dev/beautiful-mcp/blob/main/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/Facta-Dev/beautiful-mcp/blob/main/PRIVACY.md",
         "defaultPrompt": [
           "Review this MCP tool provider against the contract",
           "Port this TypeScript MCP server to the Rust Code Mode contract",

@@ -7,7 +7,7 @@ paths:
   - "docs/**"
 ---
 
-# Playbooks for `beautifulmcp` — load on demand
+# Playbooks for `beautiful-mcp` — load on demand
 
 Before editing a skill, linter config, test or doc, read the playbook that
 governs it. Do not `@`-import a playbook: this rule is the routing entry and
@@ -33,10 +33,10 @@ The set is split into `_PART<n>` files where needed; `PLAYBOOK_MASTER.md` and
 The playbook set is one contract with fifteen implementations. The **1** is
 [`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook); the
 **n** are the fifteen Beautiful repositories —
-beautiful-j2ee, beautifulandroid, beautifulcli, beautifuldevops,
-beautifulelectron, beautifulextension, beautifulgo, beautifulios, beautifulmcp,
-beautifulnodejs, beautifulpython, beautifulqt, beautifulreact,
-beautifulreactnative, and beautifulrust — each under
+beautiful-j2ee, beautiful-android, beautiful-cli, beautiful-devops,
+beautiful-electron, beautiful-extension, beautiful-go, beautiful-ios, beautiful-mcp,
+beautiful-nodejs, beautiful-python, beautiful-qt, beautiful-react,
+beautiful-react-native, and beautiful-rust — each under
 `github.com/Facta-Dev/<name>`. This repository is
 one of the n
 and implements [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MCP_CODE_MODE_RUST.md)
