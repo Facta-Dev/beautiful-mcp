@@ -119,6 +119,32 @@ bash ai-coding-playbook/scripts/claude-kit/configure-repo.sh . --check
 `configure-repo.sh` is idempotent, never deletes, and backs up
 `.claude/settings.json` under `.claude/backups/` before any merge.
 
+## Toolchain
+
+The repository is built and maintained with the same code-intelligence and
+token stack as the Beautiful series, installed and wired by
+[`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook):
+
+| Tool | Role in this repository |
+| --- | --- |
+| [Archify](https://github.com/tt-a1i/archify) | Generates the repository diagrams in `docs/architecture/` as explorable HTML, typed JSON and SVG exports. |
+| [Graphify](https://github.com/Graphify-Labs/graphify) | Builds the queryable knowledge graph at `graphify-out/graph.json`; `/graphify` and `graphify query` answer cross-file questions. |
+| [CodeGraph](https://github.com/colbymchenry/codegraph) | Indexes symbols into `.codegraph/`; `codegraph explore`, `impact` and `affected` answer structural questions before grep. |
+| [RTK](https://github.com/rtk-ai/rtk) | Token-optimized shell proxy: a `PreToolUse` hook rewrites commands and `rtk gain` reports the savings. |
+| [claudectx](https://github.com/Horilla/claudectx) | Audits what the context loads and what it costs; `npx claudectx analyze` is read-only. |
+| [Codebase Memory MCP](https://github.com/DeusData/codebase-memory-mcp) | Optional second code graph over MCP, with the startup timeouts its large binary needs. |
+| [Understand Anything](https://github.com/Egonex-AI/Understand-Anything) | Codebase-comprehension plugin: layers, guided tours and the knowledge-graph dashboard. |
+| [claude-code-cli-cost-tracker](https://github.com/Facta-Dev/claude-code-cli-cost-tracker) | Stop-hook accounting: per-model token totals, with USD, land in `.claude/costs.json`. |
+
+`scripts/hooks/knowledge-sync.sh` runs `codegraph sync` and `graphify update`
+after an edit and when a response ends; `scripts/hooks/cost-sync.sh` bills the
+session. The `memory-ops` rule in `.claude/rules/memory-ops.md` makes the order
+explicit: CodeGraph and Graphify before grep, the repository `MEMORY.md` before
+re-deriving history. The indexes and the cost file are local to the checkout and
+gitignored; nothing here is imported by the product build.
+
+Install reference and the verified versions: [`PLAYBOOK_INSTALL.md` §4.2](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_INSTALL.md#42-code-intelligence-and-token-tools) and the [playbook README §4.4](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/README.md#44-the-ai-toolchain).
+
 ## Install
 
 Each skill is a folder under `skills/`: `mcp-best-practices/`, `mcp-review/`,
