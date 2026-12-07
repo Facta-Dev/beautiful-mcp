@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "beautiful-mcp — Modules & Walls",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    },
+    "output": "services-slices.architecture.html"
+  },
+  "components": [
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "skills/<skill>/",
+      "sublabel": "SKILL.md · references/ · evals/",
+      "pos": [40, 100],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 390, "end_line": 398 },
+        { "path": "skills/mcp-review/evals/review-projects-provider/case.yaml", "line": 1, "end_line": 8 }
+      ]
+    },
+    {
+      "id": "lints",
+      "type": "backend",
+      "label": "lints/",
+      "sublabel": "lints.toml · clippy.toml · check/",
+      "pos": [340, 100],
+      "size": [190, 60],
+      "sources": [
+        { "path": "lints/lints.toml", "line": 16, "end_line": 22 },
+        { "path": "lints/check/src/lib.rs", "line": 1, "end_line": 8 }
+      ]
+    },
+    {
+      "id": "scripts",
+      "type": "backend",
+      "label": "scripts/",
+      "sublabel": "check-skill · check-lints · check-examples",
+      "pos": [650, 100],
+      "size": [210, 60],
+      "sources": [
+        { "path": "scripts/check-lints.sh", "line": 1, "end_line": 6 },
+        { "path": "scripts/check-examples.py", "line": 1, "end_line": 13 }
+      ]
+    },
+    {
+      "id": "tests",
+      "type": "backend",
+      "label": "tests/",
+      "sublabel": "the gates, tested",
+      "pos": [980, 100],
+      "size": [170, 60],
+      "sources": [
+        { "path": "tests/test_check_skill.py", "line": 1, "end_line": 6 }
+      ]
+    },
+    {
+      "id": "contracts",
+      "type": "backend",
+      "label": "mcp-contracts",
+      "sublabel": "ToolSpec · Permission · EffectClass",
+      "pos": [40, 300],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 78, "end_line": 120 }
+      ]
+    },
+    {
+      "id": "slices",
+      "type": "backend",
+      "label": "slices/<feature>/adapters-mcp",
+      "sublabel": "use cases · ToolProvider",
+      "pos": [400, 300],
+      "size": [210, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 62, "end_line": 76 },
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 122, "end_line": 144 }
+      ]
+    },
+    {
+      "id": "codemode",
+      "type": "backend",
+      "label": "codemode-*",
+      "sublabel": "meta-tools · progressive discovery",
+      "pos": [760, 300],
+      "size": [210, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 146, "end_line": 166 }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "type": "backend",
+      "label": "sandbox-protocol · sandbox-os",
+      "sublabel": "S1 Starlark · S2 Wasm · S3 microVM",
+      "pos": [1120, 300],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 168, "end_line": 222 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "What ships here",
+      "wraps": ["skills", "lints", "scripts", "tests"]
+    },
+    {
+      "kind": "region",
+      "label": "The taught workspace — fixed shape (§3.2)",
+      "wraps": ["contracts", "slices", "codemode", "sandbox"]
+    }
+  ],
+  "connections": [
+    { "id": "s1", "from": "skills", "to": "lints", "label": "same rules", "fromSide": "right", "toSide": "left" },
+    { "id": "s2", "from": "lints", "to": "scripts", "label": "check-lints.sh proves", "fromSide": "right", "toSide": "left" },
+    { "id": "s3", "from": "scripts", "to": "tests", "label": "gated by", "fromSide": "right", "toSide": "left" },
+    { "id": "s4", "from": "skills", "to": "contracts", "label": "teaches the ToolSpec contract", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s5", "from": "contracts", "to": "slices", "label": "ToolSpec over use case", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "s6", "from": "slices", "to": "codemode", "label": "meta-tools call", "fromSide": "right", "toSide": "left" },
+    { "id": "s7", "from": "codemode", "to": "sandbox", "label": "execute_tool_code", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "s8", "from": "lints", "to": "sandbox", "label": "Rust discipline", "variant": "dashed", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One skill per role",
+      "items": [
+        "mcp-best-practices writes: the ToolSpec field-by-field contract, the sandbox, the governance, the Rust discipline",
+        "mcp-review audits: authorization and ambient-authority findings rank above style, every finding cites file:line and the playbook rule",
+        "mcp-port migrates: an existing server's tests are ported first, then the logic moves into use cases, not into gateway handlers"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The taught workspace is fixed",
+      "items": [
+        "layers and dependencies are fixed (§3.1): MCP server adapter → application use cases → domain; the codemode slice never imports another slice's internals",
+        "mcp-contracts holds ToolSpec, providers and the permission catalog; schemas are generated from Rust types with deny_unknown_fields, never hand-edited",
+        "sandbox-protocol and the reviewed sandbox-os crate sit behind the ScriptRuntimePort; apps mcp-gateway (stateless) and sandbox-worker (no network, no secrets) are separate"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The enforcement loop",
+      "items": [
+        "lints/check/Cargo.toml must stay byte-identical to lints/lints.toml; scripts/check-lints.sh fails on drift, on a quiet marked rule, or on an unmarked one that fires",
+        "scripts/check-examples.py compiles every Rust block in the skills and docs against scripts/examples.json; scripts/check-skill.py validates frontmatter, links, evals and manifests",
+        "the fix for a wall violation is to re-cut the layout, never to weaken, rename or delete the rule"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What ships vs what is taught",
+      "items": [
+        "skills/, lints/, scripts/ and tests/ are real files in this repository, gated by .github/workflows/check.yml",
+        "mcp-contracts, slices/<feature>/adapters-mcp, codemode-* and sandbox-* are the fixed workspace shape the skills teach for a target repo — they are not crates in this one",
+        "when the skill and the config disagree, the config wins and the skill text is fixed — the machine gate is the truth"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "beautiful-mcp — Journal & Replay Sequence (idempotency)",
+    "quality_profile": "showcase",
+    "output": "outbox-sequence.sequence.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    }
+  },
+  "participants": [
+    { "id": "executor", "type": "backend", "label": "Code Mode executor", "sublabel": "initiates calls", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 259, "end_line": 274}] },
+    { "id": "usecase", "type": "backend", "label": "Mutating use case", "sublabel": "idempotency key", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 142, "end_line": 144}] },
+    { "id": "journal", "type": "database", "label": "Journal codemode.calls", "sublabel": "append-only", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 261, "end_line": 267}] }
+  ],
+  "segments": [
+    { "from": 160, "to": 290, "label": "First call — journal & derive key" },
+    { "from": 360, "to": 560, "label": "Retry / resume — replay" }
+  ],
+  "messages": [
+    { "id": "j1", "from": "executor", "to": "usecase", "y": 170, "label": "mutating call + derived key HMAC(execution_id, seq, tool, canonical_args)", "variant": "emphasis" },
+    { "id": "j2", "from": "usecase", "to": "journal", "y": 210, "label": "append — (execution_id, seq), tool, args/result hash, status, idempotency key, timings" },
+    { "id": "j3", "from": "journal", "to": "usecase", "y": 246, "label": "ack", "variant": "return" },
+    { "id": "j4", "from": "usecase", "to": "executor", "y": 282, "label": "ToolOutcome", "variant": "return" },
+    { "id": "j5", "from": "executor", "to": "journal", "y": 374, "label": "resume execution_id — serve journaled calls", "variant": "emphasis" },
+    { "id": "j6", "from": "journal", "to": "executor", "y": 410, "label": "journaled calls (unchanged script hash)", "variant": "return" },
+    { "id": "j7", "from": "executor", "to": "usecase", "y": 446, "label": "replay — execute only new calls (frozen clock, bounded randomness)" },
+    { "id": "j8", "from": "usecase", "to": "journal", "y": 482, "label": "append only the new seq" },
+    { "id": "j9", "from": "usecase", "to": "executor", "y": 518, "label": "new ToolOutcome — no repeated effect", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "executor", "from": 164, "to": 288, "type": "backend" },
+    { "participant": "usecase", "from": 164, "to": 254, "type": "backend" },
+    { "participant": "journal", "from": 204, "to": 252, "type": "database" },
+    { "participant": "executor", "from": 368, "to": 524, "type": "backend" },
+    { "participant": "journal", "from": 368, "to": 416, "type": "database" },
+    { "participant": "usecase", "from": 440, "to": 524, "type": "backend" },
+    { "participant": "journal", "from": 476, "to": 488, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The outbox role, adapted",
+      "items": [
+        "there is no transactional outbox here: this repo teaches a contract, and its asynchronous / synchronization path is the append-only journal — every tool call is journaled in codemode.calls",
+        "a mutating call without a derived idempotency key is a defect; the key HMAC(execution_id, seq, tool, canonical_args) is what makes a retry or resume unable to repeat an effect",
+        "the journal keeps hashes + redacted args by default; raw content needs a retention class, and purge jobs honor the privacy policy and DSARs"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Replay is deterministic",
+      "items": [
+        "re-running the same execution_id serves journaled calls from the journal and executes only new ones",
+        "the frozen clock and bounded randomness make scripts deterministic; a changed script hash is a new execution",
+        "kill the worker mid-execution and verify no duplicate effects — crash drills are part of the suite"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Durability before effect",
+      "items": [
+        "every tool call — status, args and result hashes, idempotency key, timings — is journaled append-only, so the record survives the effect",
+        "mutating calls carry the derived key and are safe to retry; duplicate calls are tested harmless in the definition of done",
+        "worker crashes are normal events: fail closed with a journaled state, never a hung request"
+      ]
+    }
+  ]
+}

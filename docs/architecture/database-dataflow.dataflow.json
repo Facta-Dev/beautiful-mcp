@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "beautiful-mcp — Dataflow: the durable stores the contract names",
+    "quality_profile": "showcase",
+    "output": "database-dataflow.dataflow.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    }
+  },
+  "stages": [
+    { "label": "Client" },
+    { "label": "Gateway" },
+    { "label": "Governance" },
+    { "label": "Durable stores" }
+  ],
+  "nodes": [
+    {
+      "id": "model",
+      "type": "external",
+      "label": "Model / client",
+      "sublabel": "agent calling tools",
+      "stage": 0,
+      "row": 0,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 24, "end_line": 41}]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "MCP gateway",
+      "sublabel": "stateless · runs as caller",
+      "stage": 1,
+      "row": 0,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 62, "end_line": 76}]
+    },
+    {
+      "id": "usecase",
+      "type": "backend",
+      "label": "Use case (slice)",
+      "sublabel": "permission + tenant + ownership",
+      "stage": 1,
+      "row": 1,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 122, "end_line": 144}]
+    },
+    {
+      "id": "runtime",
+      "type": "backend",
+      "label": "Code Mode runtime",
+      "sublabel": "meta-tools · sandbox worker",
+      "stage": 1,
+      "row": 2,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 168, "end_line": 222}]
+    },
+    {
+      "id": "principal",
+      "type": "security",
+      "label": "Principal / virtual key",
+      "sublabel": "tenant · role · permissions",
+      "stage": 2,
+      "row": 0,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 226, "end_line": 230}]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Policy engine",
+      "sublabel": "effect-class decisions · plan hash",
+      "stage": 2,
+      "row": 1,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 231, "end_line": 256}]
+    },
+    {
+      "id": "bindings",
+      "type": "security",
+      "label": "Host-side bindings",
+      "sublabel": "per-tenant upstream credentials",
+      "stage": 2,
+      "row": 2,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 282, "end_line": 284}]
+    },
+    {
+      "id": "journal",
+      "type": "database",
+      "label": "Journal codemode.calls",
+      "sublabel": "append-only · hashes + redacted args",
+      "stage": 3,
+      "row": 0,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 261, "end_line": 274}]
+    },
+    {
+      "id": "keys",
+      "type": "database",
+      "label": "Key registry",
+      "sublabel": "virtual keys hashed at rest",
+      "stage": 3,
+      "row": 1,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 227, "end_line": 230}]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Tenant DB (RLS)",
+      "sublabel": "row-level security",
+      "stage": 3,
+      "row": 2,
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 287, "end_line": 289}]
+    }
+  ],
+  "flows": [
+    { "id": "f1", "from": "model", "to": "gateway", "label": "tools/call + credential", "variant": "emphasis" },
+    { "id": "f2", "from": "gateway", "to": "principal", "label": "resolve identity", "variant": "security" },
+    { "id": "f3", "from": "principal", "to": "policy", "label": "permissions → Decision" },
+    { "id": "f4", "from": "gateway", "to": "usecase", "label": "call(use case)" },
+    { "id": "f5", "from": "gateway", "to": "runtime", "label": "execute_tool_code" },
+    { "id": "f6", "from": "runtime", "to": "gateway", "label": "plan | ToolOutcome" },
+    { "id": "f7", "from": "gateway", "to": "journal", "label": "append call record" },
+    { "id": "f8", "from": "gateway", "to": "bindings", "label": "upstream credentials", "variant": "security" },
+    { "id": "f9", "from": "principal", "to": "keys", "label": "key hashed at rest", "variant": "security" },
+    { "id": "f10", "from": "usecase", "to": "db", "label": "RLS query", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "This repo documents, it does not run",
+      "items": [
+        "beautiful-mcp ships no gateway, no database, no journal: it is a skills pack, so this dataflow traces the durable stores and trust boundaries the skills specify in SKILL.md (§7–§9)",
+        "the journal codemode.calls is the append-only record of every call; the key registry holds virtual keys hashed at rest; host-side bindings hold upstream credentials",
+        "every node and arrow here cites a line in skills/mcp-best-practices/SKILL.md"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Where the durable data lives",
+      "items": [
+        "the journal keeps hashes + redacted args by default; raw content needs a retention class, and purge jobs honor the privacy policy and DSARs",
+        "virtual keys are random ≥ 256-bit and stored hashed; they are owned, expiring, scoped to a permission subset and tool groups, and never exceed their creator's permissions",
+        "per-tenant catalogs, journals, quotas and caches keep one tenant's data from another's"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Credentials never reach the script",
+      "items": [
+        "upstream credentials live only in host-side bindings — never in scripts, logs or stubs; the gateway never forwards the caller's token",
+        "the gateway calls slices in-process with the caller's RequestContext, so there is no token passthrough",
+        "RLS is the last authorization layer: authorizing only at discovery hides tools; it does not disable them"
+      ]
+    }
+  ]
+}

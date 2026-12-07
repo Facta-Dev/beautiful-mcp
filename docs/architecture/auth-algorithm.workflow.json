@@ -1,0 +1,317 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "beautiful-mcp \u2014 Trust & Approval Algorithm",
+    "subtitle": "There is no user-authentication flow in this skills-pack; the trust boundary it teaches is the plan-hash approval and layered authorization a gateway enforces on every tool call.",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    },
+    "output": "auth-algorithm.workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "model",
+      "label": "Model / client"
+    },
+    {
+      "id": "gateway",
+      "label": "Gateway adapter"
+    },
+    {
+      "id": "policy",
+      "label": "Policy engine"
+    },
+    {
+      "id": "usecase",
+      "label": "Slice use case"
+    },
+    {
+      "id": "store",
+      "label": "Journal + RLS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "identify",
+      "label": "Identify the caller",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "decide",
+      "label": "Filter and approve",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "enforce",
+      "label": "Enforce per call",
+      "fromCol": 4,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "ask",
+    "principal",
+    "discover",
+    "plan",
+    "approve",
+    "run",
+    "usecase",
+    "rls"
+  ],
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "model",
+      "col": 0,
+      "type": "external",
+      "label": "Model requests a tool",
+      "sublabel": "tools/call"
+    },
+    {
+      "id": "principal",
+      "lane": "gateway",
+      "col": 1,
+      "type": "backend",
+      "label": "Resolve principal",
+      "sublabel": "token \u2192 tenant \u00b7 role \u00b7 perms",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 276,
+          "end_line": 285
+        },
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 226,
+          "end_line": 230
+        }
+      ]
+    },
+    {
+      "id": "discover",
+      "lane": "gateway",
+      "col": 2,
+      "type": "backend",
+      "label": "Visibility filter",
+      "sublabel": "perms \u2229 scope \u2229 groups",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 286,
+          "end_line": 291
+        },
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 161,
+          "end_line": 166
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "lane": "policy",
+      "col": 2,
+      "type": "security",
+      "label": "dry_run yields a plan",
+      "sublabel": "tools \u00b7 bounds \u00b7 cost",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 248,
+          "end_line": 256
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "lane": "policy",
+      "col": 3,
+      "type": "security",
+      "label": "Human approves the hash",
+      "sublabel": "single-use \u00b7 expiry",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 248,
+          "end_line": 256
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "lane": "policy",
+      "col": 4,
+      "type": "security",
+      "label": "run re-checks per call",
+      "sublabel": "set \u00b7 count \u00b7 script hash",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 231,
+          "end_line": 247
+        },
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 112,
+          "end_line": 115
+        }
+      ]
+    },
+    {
+      "id": "usecase",
+      "lane": "usecase",
+      "col": 4,
+      "type": "backend",
+      "label": "Use-case authorizes",
+      "sublabel": "per object \u00b7 per tenant",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 131,
+          "end_line": 144
+        }
+      ]
+    },
+    {
+      "id": "rls",
+      "lane": "store",
+      "col": 5,
+      "type": "database",
+      "label": "RLS filters rows",
+      "sublabel": "cross-tenant \u2192 NotFound",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 286,
+          "end_line": 291
+        },
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 140,
+          "end_line": 144
+        }
+      ]
+    },
+    {
+      "id": "deny",
+      "lane": "policy",
+      "col": 5,
+      "type": "security",
+      "label": "Fails closed",
+      "sublabel": "PolicyDenied",
+      "sources": [
+        {
+          "path": "skills/mcp-best-practices/SKILL.md",
+          "line": 202,
+          "end_line": 208
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "a1",
+      "from": "ask",
+      "to": "principal",
+      "label": "token"
+    },
+    {
+      "id": "a2",
+      "from": "principal",
+      "to": "discover",
+      "label": "principal"
+    },
+    {
+      "id": "a3",
+      "from": "discover",
+      "to": "plan",
+      "label": "visible tool"
+    },
+    {
+      "id": "a4",
+      "from": "plan",
+      "to": "approve",
+      "label": "plan_sha256",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a5",
+      "from": "approve",
+      "to": "run",
+      "label": "approved token"
+    },
+    {
+      "id": "a6",
+      "from": "run",
+      "to": "usecase",
+      "label": "allowed",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a7",
+      "from": "usecase",
+      "to": "rls",
+      "label": "RequestContext"
+    },
+    {
+      "id": "a8",
+      "from": "run",
+      "to": "deny",
+      "label": "deviation",
+      "variant": "security"
+    },
+    {
+      "id": "a9",
+      "from": "deny",
+      "to": "ask",
+      "label": "typed error",
+      "role": "error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "No token passthrough",
+      "items": [
+        "the gateway never forwards the caller's token; it calls slices in-process with the caller's RequestContext and upstreams with per-tenant credentials held host-side",
+        "tenant comes from the token or key; X-Tenant-Id is never trusted alone",
+        "upstream credentials live in bindings the scripts cannot see \u2014 never in scripts, logs or stubs"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The plan hash is the trust boundary",
+      "items": [
+        "dry_run runs the script with mutating bindings stubbed and yields a plan \u2014 tools, call-count upper bounds, argument templates, cost, and a plan_sha256 over script hash + sorted tool set + limits + principal scope",
+        "a human approves that plan hash, never the prompt; the token binds plan + principal + expiry + single use",
+        "at run the host re-checks policy per call: a tool outside the approved set, a count above the bound, or a changed script hash fails closed"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Layered authorization",
+      "items": [
+        "the layers are visibility filter \u2192 policy at plan time \u2192 policy per call \u2192 use-case authorization \u2192 RLS in the database",
+        "authorizing only at discovery hides tools; it does not disable them \u2014 the per-call re-check is authoritative",
+        "effect class sets the default: Read allows when visible, Destructive and Irreversible always require a human, with no allowlist"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Keys never exceed their creator",
+      "items": [
+        "a Principal carries tenant, role and permissions; machine clients use virtual keys hashed at rest, owned, expiring and revocable",
+        "a key is scoped to a permission subset and tool groups, and is budgeted; it never exceeds its creator's permissions",
+        "approvals and denials are audited with the approver's identity"
+      ]
+    }
+  ]
+}

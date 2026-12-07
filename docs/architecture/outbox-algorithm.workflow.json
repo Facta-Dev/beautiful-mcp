@@ -1,0 +1,150 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "beautiful-mcp — Journal, Idempotency & Replay",
+    "subtitle": "There is no transactional outbox in this skills-pack; the durable-spool role maps to the append-only journal that makes every mutating tool call idempotent and replayable.",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    },
+    "output": "outbox-algorithm.workflow.html"
+  },
+  "lanes": [
+    { "id": "script", "label": "Sandbox script" },
+    { "id": "runtime", "label": "Script runtime" },
+    { "id": "journal", "label": "Journal" },
+    { "id": "usecase", "label": "Use case" },
+    { "id": "store", "label": "Store" }
+  ],
+  "phases": [
+    { "id": "key", "label": "Key the call", "fromCol": 0, "toCol": 1 },
+    { "id": "exec", "label": "Check or record", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "settle", "label": "Replay-safe", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["call", "derive", "lookup", "effect", "append", "verify"],
+  "nodes": [
+    {
+      "id": "call",
+      "lane": "script",
+      "col": 0,
+      "type": "backend",
+      "label": "Script calls a tool",
+      "sublabel": "execution_id · seq · args"
+    },
+    {
+      "id": "derive",
+      "lane": "runtime",
+      "col": 1,
+      "type": "backend",
+      "label": "Canonicalize & derive key",
+      "sublabel": "HMAC(exec_id, seq, tool, args)",
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 259, "end_line": 267 }
+      ]
+    },
+    {
+      "id": "lookup",
+      "lane": "journal",
+      "col": 2,
+      "type": "database",
+      "label": "Check the journal",
+      "sublabel": "already executed?",
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 261, "end_line": 263 },
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 268, "end_line": 272 }
+      ]
+    },
+    {
+      "id": "effect",
+      "lane": "usecase",
+      "col": 3,
+      "type": "backend",
+      "label": "Run the use case",
+      "sublabel": "mutate · return outcome"
+    },
+    {
+      "id": "append",
+      "lane": "journal",
+      "col": 4,
+      "type": "database",
+      "label": "Append journal entry",
+      "sublabel": "redacted args · hashes · status",
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 261, "end_line": 267 }
+      ]
+    },
+    {
+      "id": "replay",
+      "lane": "journal",
+      "col": 5,
+      "type": "database",
+      "label": "Serve from journal",
+      "sublabel": "skip effect · recorded outcome",
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 268, "end_line": 272 }
+      ]
+    },
+    {
+      "id": "verify",
+      "lane": "store",
+      "col": 5,
+      "type": "database",
+      "label": "No duplicate effects",
+      "sublabel": "crash drill · replay parity",
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 268, "end_line": 274 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "o1", "from": "call", "to": "derive", "label": "execution_id · seq" },
+    { "id": "o2", "from": "derive", "to": "lookup", "label": "idempotency key" },
+    { "id": "o3", "from": "lookup", "to": "effect", "label": "not yet executed", "variant": "emphasis" },
+    { "id": "o4", "from": "effect", "to": "append", "label": "outcome" },
+    { "id": "o5", "from": "append", "to": "verify", "label": "append-only record" },
+    { "id": "o6", "from": "lookup", "to": "replay", "label": "already executed", "variant": "dashed" },
+    { "id": "o7", "from": "replay", "to": "verify", "label": "recorded outcome" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "There is no transactional outbox",
+      "items": [
+        "this skills-pack ships no server and no queue, so nothing is enqueued for later delivery and no message spool survives anything",
+        "the durable-spool role maps to the append-only journal in codemode.calls: (execution_id, seq), tool, redacted args plus hashes, status, the derived key, timings",
+        "a retry or resume cannot repeat an effect because the journaled key is checked before the use case runs"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The derived key makes retries harmless",
+      "items": [
+        "the key is HMAC(execution_id, seq, tool, canonical_args) and is passed into mutating use cases",
+        "a mutating call without a derived key is a defect — the mcp-review skill ranks it among the must-fix findings",
+        "canonical args keep the key stable across serialization and formatting, so a re-sent call hashes the same"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Replay serves journaled calls",
+      "items": [
+        "re-running the same execution_id serves journaled calls from the journal and executes only new ones",
+        "a changed script hash is a new execution, so an edited script never silently reuses an old result",
+        "the frozen clock and bounded randomness make scripts deterministic, which is what makes replay sound"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Crash drills prove no duplicate effects",
+      "items": [
+        "kill the worker mid-execution and verify no duplicate effects; worker crashes fail closed with a journaled state, never a hung request",
+        "journals keep hashes and redacted args by default; raw content needs a retention class, and purge jobs honor privacy policy and DSARs",
+        "audit is append-only: per-execution and per-call records carry the idempotency key and the outcome"
+      ]
+    }
+  ]
+}

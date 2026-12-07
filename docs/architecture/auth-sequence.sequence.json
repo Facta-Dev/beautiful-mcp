@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "beautiful-mcp — Auth & Approval Sequence",
+    "quality_profile": "showcase",
+    "output": "auth-sequence.sequence.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    },
+    "views": [
+      {
+        "id": "request",
+        "label": "Plan & approval",
+        "focus": ["model", "gateway", "principal", "policy", "approver", "usecase"],
+        "note": "The gateway resolves the principal and asks the policy engine; a human approves the plan hash."
+      },
+      {
+        "id": "enforce",
+        "label": "Run & enforce",
+        "focus": ["gateway", "policy", "usecase", "db", "model"],
+        "note": "At run the policy re-checks per call; the use case enforces permission, tenant and ownership down to RLS."
+      }
+    ]
+  },
+  "participants": [
+    { "id": "model", "type": "external", "label": "Model / client", "sublabel": "tools/call", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 24, "end_line": 41}] },
+    { "id": "gateway", "type": "backend", "label": "MCP gateway", "sublabel": "stateless caller", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 62, "end_line": 76}] },
+    { "id": "principal", "type": "security", "label": "Principal", "sublabel": "tenant · role · perm", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 226, "end_line": 230}] },
+    { "id": "policy", "type": "security", "label": "Policy engine", "sublabel": "effect-class → Decision", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 231, "end_line": 247}] },
+    { "id": "approver", "type": "external", "label": "Human approver", "sublabel": "approves the plan hash", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 248, "end_line": 256}] },
+    { "id": "usecase", "type": "backend", "label": "Use case", "sublabel": "permission + tenant", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 122, "end_line": 144}] },
+    { "id": "db", "type": "database", "label": "Database (RLS)", "sublabel": "last authz layer", "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 287, "end_line": 289}] }
+  ],
+  "segments": [
+    { "from": 160, "to": 470, "label": "Plan & approval" },
+    { "from": 484, "to": 760, "label": "Run & enforce" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "model", "to": "gateway", "y": 170, "label": "tools/call — caller token or virtual key", "variant": "emphasis" },
+    { "id": "m2", "from": "gateway", "to": "principal", "y": 206, "label": "validate iss + resource indicator (RFC 9207)" },
+    { "id": "m3", "from": "principal", "to": "gateway", "y": 242, "label": "Principal { tenant, role, permissions }", "variant": "return" },
+    { "id": "m4", "from": "gateway", "to": "policy", "y": 278, "label": "effect class → default Decision" },
+    { "id": "m5", "from": "policy", "to": "gateway", "y": 314, "label": "RequireApproval (Write) · Deny (not visible)", "variant": "return" },
+    { "id": "m6", "from": "gateway", "to": "usecase", "y": 350, "label": "dry_run — mutating bindings stubbed" },
+    { "id": "m7", "from": "usecase", "to": "gateway", "y": 386, "label": "plan: tools, call-count bounds, arg templates, cost, plan_sha256", "variant": "return" },
+    { "id": "m8", "from": "gateway", "to": "approver", "y": 422, "label": "approve this plan hash?", "variant": "emphasis" },
+    { "id": "m9", "from": "approver", "to": "gateway", "y": 458, "label": "approved — token bound to plan, principal, expiry, single use", "variant": "return" },
+    { "id": "m10", "from": "model", "to": "gateway", "y": 494, "label": "run(execution_id) — approved plan hash", "variant": "emphasis" },
+    { "id": "m11", "from": "gateway", "to": "policy", "y": 530, "label": "re-check policy per call (tool in set · count · script hash)" },
+    { "id": "m12", "from": "policy", "to": "gateway", "y": 566, "label": "Allow per call · fail closed on any deviation", "variant": "return" },
+    { "id": "m13", "from": "gateway", "to": "usecase", "y": 602, "label": "call(use case, RequestContext) — as the caller" },
+    { "id": "m14", "from": "usecase", "to": "db", "y": 638, "label": "RLS-scoped query (per tenant)" },
+    { "id": "m15", "from": "db", "to": "usecase", "y": 674, "label": "rows", "variant": "return" },
+    { "id": "m16", "from": "usecase", "to": "gateway", "y": 710, "label": "ToolOutcome — cross-tenant → NotFound", "variant": "return" },
+    { "id": "m17", "from": "gateway", "to": "model", "y": 746, "label": "structuredContent + short text", "variant": "emphasis" }
+  ],
+  "activations": [
+    { "participant": "model", "from": 166, "to": 176, "type": "external" },
+    { "participant": "gateway", "from": 200, "to": 464, "type": "backend" },
+    { "participant": "principal", "from": 202, "to": 248, "type": "security" },
+    { "participant": "policy", "from": 272, "to": 320, "type": "security" },
+    { "participant": "usecase", "from": 344, "to": 392, "type": "backend" },
+    { "participant": "approver", "from": 416, "to": 462, "type": "external" },
+    { "participant": "model", "from": 490, "to": 750, "type": "external" },
+    { "participant": "gateway", "from": 490, "to": 750, "type": "backend" },
+    { "participant": "policy", "from": 524, "to": 572, "type": "security" },
+    { "participant": "usecase", "from": 596, "to": 716, "type": "backend" },
+    { "participant": "db", "from": 632, "to": 680, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The credential boundary, adapted",
+      "items": [
+        "this repository ships no runtime: it teaches the MCP + Code Mode contract, so the auth sequence traces the trust boundary the skills specify — identity resolution through plan-hash approval down to row-level security",
+        "a Principal carries tenant, role and permissions; machine clients use virtual keys — hashed at rest, owned, expiring, scoped to a permission subset and tool groups, never exceeding the creator's permissions",
+        "the gateway never forwards the caller's token: it calls slices in-process with the caller's RequestContext, so there is no token passthrough"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Layered authorization is defense in depth",
+      "items": [
+        "visibility filter at discovery → policy at plan time → policy per call at runtime → use-case authorization inside the slice → RLS in the database",
+        "authorizing only at discovery hides tools; it does not disable them — the visibility filter is never the only authorization",
+        "cross-tenant existence returns NotFound — never a conflict or not-permitted error that leaks existence"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Approval is bound to a plan, not a prompt",
+      "items": [
+        "dry_run stubs mutating bindings and yields a plan: tools, call-count upper bounds, argument templates, estimated cost, and plan_sha256 over script hash + sorted tool set + limits + principal scope",
+        "a human approves that hash; the approval token is bound to plan, principal, expiry, and single use",
+        "at run the host re-checks policy per call: a tool outside the approved set, a count above the bound, or a changed script hash fails closed"
+      ]
+    }
+  ]
+}

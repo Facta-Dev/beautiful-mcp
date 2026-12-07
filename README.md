@@ -406,17 +406,35 @@ Beautiful MCP is part of the Beautiful series for the facta playbooks:
 
 ## Architecture diagrams
 
-Architecture diagrams are generated with [Archify](https://github.com/tt-a1i/archify)
-into `docs/architecture/` as standalone HTML plus the typed JSON source - never
-hand-drawn:
+<p align="center">
+  <a href="docs/architecture/c4-containers.html">
+    <img src="docs/architecture/c4-containers.svg" alt="Beautiful MCP system boundary: the delivery side with three Agent Skills, the clippy drop-in and the CI gates, the facta playbook as the source of the contract, and the taught gateway inside with the MCP gateway, sandbox runtime, governance, journal and catalog">
+  </a>
+</p>
 
-```bash
-npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
-```
+Eight diagrams generated with [Archify](https://github.com/tt-a1i/archify) into
+`docs/architecture/`: standalone explorable HTML, its typed JSON source, and an SVG
+export - never hand-drawn:
 
-The set covers C4 containers, slices, auth and outbox sequences/workflows,
-data flow and runtime lifecycle. Regenerate it after a structural change; cite file:line
-evidence; nothing under `docs/` is imported by the build.
+| Diagram | Type | What it shows | SVG |
+|---|---|---|---|
+| [c4-containers](docs/architecture/c4-containers.html) | architecture | The system boundary: the delivery side (Agent Skills, the clippy drop-in, the CI gates), the facta playbook as the source, and the taught gateway inside (MCP gateway, sandbox runtime, governance, journal and catalog) | [svg](docs/architecture/c4-containers.svg) |
+| [services-slices](docs/architecture/services-slices.architecture.html) | architecture | What ships here (skills, lints, scripts, tests) against the taught workspace shape: `skills/<skill>/`, the `mcp-contracts` digest, the `adapters-mcp` slice, the `codemode-*` modules and the sandbox crates | [svg](docs/architecture/services-slices.architecture.svg) |
+| [auth-algorithm](docs/architecture/auth-algorithm.workflow.html) | workflow | The trust and approval algorithm: the visibility filter, `dry_run` yields a plan, a human approves the plan hash, `run` re-checks policy per call, the use case authorizes, RLS filters rows, all failing closed | [svg](docs/architecture/auth-algorithm.workflow.svg) |
+| [outbox-algorithm](docs/architecture/outbox-algorithm.workflow.html) | workflow | The journal, idempotency and replay algorithm: canonicalize the call, derive the idempotency key, check the journal, run the use case and append the entry, or serve a replay from the journal with no duplicate effects | [svg](docs/architecture/outbox-algorithm.workflow.svg) |
+| [auth-sequence](docs/architecture/auth-sequence.sequence.html) | sequence | One governed tool call in time across the model, the MCP gateway, the principal, the policy engine, the human approver, the use case and the RLS database | [svg](docs/architecture/auth-sequence.sequence.svg) |
+| [outbox-sequence](docs/architecture/outbox-sequence.sequence.html) | sequence | A mutating call in time across the Code Mode executor, the use case and the `codemode.calls` journal, with the replay path that serves a later caller from the recorded entry | [svg](docs/architecture/outbox-sequence.sequence.svg) |
+| [database-dataflow](docs/architecture/database-dataflow.dataflow.html) | dataflow | The durable stores the contract names: host-side bindings, the policy engine's principal and virtual key, the append-only `codemode.calls` journal, the key registry and the tenant database under RLS | [svg](docs/architecture/database-dataflow.dataflow.svg) |
+| [runtime-lifecycle](docs/architecture/runtime-lifecycle.lifecycle.html) | lifecycle | The Code Mode execution lifecycle: discover, `dry_run`, approve, run, the `ToolOutcome`, and the fail-closed, limit-hit and replay endings | [svg](docs/architecture/runtime-lifecycle.lifecycle.svg) |
+
+The pack ships no runtime, so the auth and outbox roles are adapted honestly and both
+diagrams say so in a legend card: **auth** is the plan-hash approval and layered
+authorization a gateway enforces on every call, and **outbox** is the append-only journal
+that makes mutating calls idempotent and replayable. Every component traces to real files
+by path and line range, pinned at revision `61017a3a45778f92d1df2b92ee2eb16176450490`.
+
+Regenerate the set after a structural change; cite file:line evidence; nothing under
+`docs/` is imported by the build.
 
 ## License
 

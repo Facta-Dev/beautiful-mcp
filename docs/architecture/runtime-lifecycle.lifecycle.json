@@ -1,0 +1,125 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "beautiful-mcp — Code Mode Execution Lifecycle",
+    "quality_profile": "showcase",
+    "output": "runtime-lifecycle.lifecycle.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    }
+  },
+  "mainPath": ["discover", "plan", "approve", "run", "done"],
+  "states": [
+    {
+      "id": "discover",
+      "type": "start",
+      "label": "Discover",
+      "sublabel": "meta-tools · Starlark script",
+      "step": "01",
+      "tag": "entry",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 146, "end_line": 183}]
+    },
+    {
+      "id": "plan",
+      "type": "active",
+      "label": "dry_run",
+      "sublabel": "stubbed bindings → plan_sha256",
+      "step": "02",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 248, "end_line": 251}]
+    },
+    {
+      "id": "approve",
+      "type": "decision",
+      "label": "Approve",
+      "sublabel": "human approves the hash",
+      "step": "03",
+      "tag": "gate",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 251, "end_line": 256}]
+    },
+    {
+      "id": "run",
+      "type": "active",
+      "label": "run",
+      "sublabel": "sandbox executes",
+      "step": "04",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 253, "end_line": 256}]
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "ToolOutcome",
+      "sublabel": "structuredContent",
+      "step": "05",
+      "tag": "done",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 131, "end_line": 139}]
+    },
+    {
+      "id": "denied",
+      "type": "failure",
+      "label": "Fail closed",
+      "sublabel": "policy deviation",
+      "tag": "terminal",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 253, "end_line": 256}]
+    },
+    {
+      "id": "limit",
+      "type": "failure",
+      "label": "Limit hit",
+      "sublabel": "typed LimitHit error",
+      "tag": "terminal",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 184, "end_line": 212}]
+    },
+    {
+      "id": "replay",
+      "type": "waiting",
+      "label": "Replay",
+      "sublabel": "resume execution_id",
+      "tag": "pause",
+      "sources": [{"path": "skills/mcp-best-practices/SKILL.md", "line": 268, "end_line": 271}]
+    }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "discover", "to": "plan" },
+    { "id": "t2", "from": "plan", "to": "approve" },
+    { "id": "t3", "from": "approve", "to": "run", "label": "approved" },
+    { "id": "t4", "from": "run", "to": "done" },
+    { "id": "t5", "from": "approve", "to": "denied", "label": "denied" },
+    { "id": "t6", "from": "run", "to": "denied", "label": "fail closed" },
+    { "id": "t7", "from": "run", "to": "limit", "label": "limit hit" },
+    { "id": "t8", "from": "limit", "to": "replay", "label": "resume" },
+    { "id": "t9", "from": "replay", "to": "run", "label": "run only new" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The plan hash is the gate",
+      "items": [
+        "dry_run stubs mutating bindings and yields a plan: tools, call-count upper bounds, argument templates, estimated cost, and plan_sha256 over script hash + sorted tool set + limits + principal scope",
+        "a human approves that hash; the approval token is bound to plan, principal, expiry and single use",
+        "static AST analysis improves the plan but is not trusted — the runtime check is authoritative"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fail closed, never hung",
+      "items": [
+        "a tool outside the approved set, a count above the bound, or a changed script hash fails closed",
+        "limit breaches return a typed LimitHit — FuelExhausted, Timeout, MemoryLimit, CallBudget, OutputLimit, PolicyDenied, UpstreamFailure, ValidationFailed — a panic or hung request is a defect",
+        "worker crashes are normal events: fail closed with a journaled state"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Replay is deterministic",
+      "items": [
+        "re-running the same execution_id serves journaled calls and executes only new ones; the frozen clock and bounded randomness make scripts deterministic",
+        "a changed script hash is a new execution",
+        "Code Mode is an optimization with a fallback: direct and hybrid modes stay available per tenant, client and model"
+      ]
+    }
+  ]
+}

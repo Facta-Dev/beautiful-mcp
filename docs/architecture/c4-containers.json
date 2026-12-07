@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "beautiful-mcp — Container Architecture",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "61017a3a45778f92d1df2b92ee2eb16176450490"
+    },
+    "views": [
+      {
+        "id": "all",
+        "label": "All",
+        "focus": [
+          "agent-runtime",
+          "skills",
+          "lints",
+          "ci",
+          "gateway",
+          "sandbox",
+          "policy",
+          "journal",
+          "playbook"
+        ],
+        "note": "The delivery mechanism (skills, drop-in lints, CI gates) on the left; the Rust MCP + Code Mode gateway the contract teaches on the right."
+      },
+      {
+        "id": "delivery",
+        "label": "Delivery",
+        "focus": ["agent-runtime", "skills", "lints", "ci", "playbook"],
+        "note": "Three skills load into the agent; the playbook is the source of truth; the clippy config and CI make the contract checkable."
+      },
+      {
+        "id": "contract",
+        "label": "Contract",
+        "focus": ["gateway", "sandbox", "policy", "journal"],
+        "note": "ToolSpec adapters, the no-ambient-authority sandbox, plan-hash governance, and the append-only journal."
+      },
+      {
+        "id": "walls",
+        "label": "Walls",
+        "focus": ["skills", "lints", "ci"],
+        "note": "lints/lints.toml names the rules; scripts/check-lints.sh proves every rule fires; CI runs it."
+      }
+    ],
+    "output": "c4-containers.html"
+  },
+  "components": [
+    {
+      "id": "agent-runtime",
+      "type": "external",
+      "label": "Agent runtime",
+      "sublabel": "Claude Code · Codex · Copilot · Gemini",
+      "pos": [30, 80],
+      "size": [210, 60],
+      "sources": [
+        { "path": "README.md", "line": 26, "end_line": 29 }
+      ]
+    },
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "Agent Skills",
+      "sublabel": "best-practices · review · port",
+      "pos": [30, 180],
+      "size": [190, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 1, "end_line": 10 },
+        { "path": "skills/mcp-review/SKILL.md", "line": 1, "end_line": 10 },
+        { "path": "skills/mcp-port/SKILL.md", "line": 1, "end_line": 10 }
+      ]
+    },
+    {
+      "id": "lints",
+      "type": "backend",
+      "label": "clippy drop-in",
+      "sublabel": "lints.toml · clippy.toml · check/",
+      "pos": [30, 280],
+      "size": [190, 60],
+      "sources": [
+        { "path": "lints/lints.toml", "line": 16, "end_line": 22 },
+        { "path": "lints/check/src/lib.rs", "line": 1, "end_line": 8 }
+      ]
+    },
+    {
+      "id": "ci",
+      "type": "cloud",
+      "label": "CI gates",
+      "sublabel": "check-skill · lints · examples · tests",
+      "pos": [30, 380],
+      "size": [190, 60],
+      "sources": [
+        { "path": ".github/workflows/check.yml", "line": 10, "end_line": 41 }
+      ]
+    },
+    {
+      "id": "playbook",
+      "type": "external",
+      "label": "facta playbook",
+      "sublabel": "PLAYBOOK_MCP_CODE_MODE_RUST.md",
+      "pos": [30, 500],
+      "size": [190, 60],
+      "sources": [
+        { "path": "README.md", "line": 31, "end_line": 54 }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "MCP gateway",
+      "sublabel": "ToolSpec adapters over use cases",
+      "pos": [410, 140],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 62, "end_line": 76 },
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 78, "end_line": 96 }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "type": "backend",
+      "label": "Sandbox runtime",
+      "sublabel": "Starlark · Wasm · microVM · typed limits",
+      "pos": [410, 280],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 168, "end_line": 222 }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Governance",
+      "sublabel": "effect classes · plan-hash approvals · keys",
+      "pos": [720, 140],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 224, "end_line": 257 }
+      ]
+    },
+    {
+      "id": "journal",
+      "type": "database",
+      "label": "Journal & catalog",
+      "sublabel": "codemode.calls · idempotency · RLS",
+      "pos": [720, 280],
+      "size": [200, 60],
+      "sources": [
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 259, "end_line": 274 },
+        { "path": "skills/mcp-best-practices/SKILL.md", "line": 276, "end_line": 291 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Delivery — skills, lints, CI gates",
+      "wraps": ["skills", "lints", "ci"]
+    },
+    {
+      "kind": "region",
+      "label": "The taught gateway",
+      "wraps": ["gateway", "sandbox", "policy", "journal"]
+    }
+  ],
+  "connections": [
+    { "id": "k1", "from": "agent-runtime", "to": "skills", "label": "loads", "fromSide": "bottom", "toSide": "top" },
+    { "id": "k2", "from": "skills", "to": "lints", "label": "same rules", "fromSide": "bottom", "toSide": "top" },
+    { "id": "k3", "from": "lints", "to": "ci", "label": "must fire", "fromSide": "bottom", "toSide": "top" },
+    { "id": "k4", "from": "playbook", "to": "skills", "label": "distilled from", "variant": "emphasis", "fromSide": "top", "toSide": "bottom" },
+    { "id": "k5", "from": "skills", "to": "gateway", "label": "teaches the contract", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "k6", "from": "gateway", "to": "sandbox", "label": "execute_tool_code", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "id": "k7", "from": "gateway", "to": "policy", "label": "plan-hash approvals", "fromSide": "right", "toSide": "left" },
+    { "id": "k8", "from": "gateway", "to": "journal", "label": "journal every call" },
+    { "id": "k10", "from": "policy", "to": "journal", "label": "approvals audited", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The delivery mechanism",
+      "items": [
+        "three skills ship: mcp-best-practices loads on any MCP/ToolSpec/sandbox edit, mcp-review writes a prioritized report, mcp-port ports another server with the tests first",
+        "lints/lints.toml is a copy-in [lints] table; lints/clippy.toml holds the thresholds; lints/check/ is the violation harness — one deliberate file per lint with a // expect:<rule> marker",
+        "scripts/check-lints.sh fails if a marked rule stays quiet, if anything unmarked fires, or if the check crate's table drifts from lints/lints.toml; CI runs it as the lints job"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The taught contract",
+      "items": [
+        "a tool is an inbound adapter: a complete ToolSpec (name, namespace, summary, description, schemars schemas, required_permission, effect_class, idempotency, sensitivity, untrusted_output, timeout, cost) over a slice use case",
+        "the sandbox has no ambient authority — no filesystem, network, env, clock, randomness or credentials unless bound; tiers S1 (hardened worker), S2 (Wasm), S3 (microVM) with typed limit errors",
+        "the journal is append-only and idempotent: a derived HMAC key per call makes retries and replay harmless"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust and authority",
+      "items": [
+        "layered authorization: visibility filter at discovery → policy at plan time → policy per call at runtime → use-case authorization → RLS; authorizing only at discovery hides tools, it does not disable them",
+        "no token passthrough: the gateway never forwards the caller's token; per-tenant upstream credentials live host-side, invisible to scripts",
+        "approvals bind to a plan hash, not a prompt: dry_run yields a plan, a human approves that hash, and run re-checks per call and fails closed on any deviation"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What this repo is not",
+      "items": [
+        "no MCP server ships in this repository — the skills are instructions and reference text only (README.md:28-29)",
+        "the gateway, sandbox, policy and journal nodes above are the fixed workspace shape the skills teach for a target repo, not code in this one",
+        "the facta playbook is the source of truth: skill sections cite playbook sections, and this repository is the worked example of PLAYBOOK_MCP_CODE_MODE_RUST.md"
+      ]
+    }
+  ]
+}
