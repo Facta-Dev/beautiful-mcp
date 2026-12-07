@@ -415,8 +415,8 @@ npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --
 ```
 
 The set covers C4 containers, slices, auth and outbox sequences/workflows,
-data flow and runtime lifecycle. Regenerate it after a structural change; cite
-file:evidence; nothing under `docs/` is imported by the build.
+data flow and runtime lifecycle. Regenerate it after a structural change; cite file:line
+evidence; nothing under `docs/` is imported by the build.
 
 ## License
 
