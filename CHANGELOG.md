@@ -6,6 +6,7 @@ All notable changes to this project are listed here. Versions follow
 
 ## [Unreleased]
 
+- Added an Open Code Review (`ocr`) pre-pass to the `review` skill: `ocr delegate preview|rule` selects the reviewable files and seeds the rule set, and a native `ocr review --model <tier>` pass can fold its line-level findings into the verdict.
 ## [0.1.1] - 2026-12-01
 
 - Refined the three skills from functional tests (non-Rust review path, SQL-injection and in-process-upstream anti-patterns, header/permission/idempotency port rules, tool-name and annotation clarifications) and named beautiful-devops in the routing rule.
