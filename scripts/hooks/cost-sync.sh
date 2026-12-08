@@ -81,15 +81,19 @@ for path in files:
     except Exception:
         continue
     for turn in turns:
+        if not isinstance(turn, dict):
+            continue
         model = turn.get("model") or "?"
-        tokens = turn.get("tokens") if isinstance(turn.get("tokens"), dict) else {}
+        tokens = turn.get("tokens") or {}
+        if not isinstance(tokens, dict):
+            tokens = {}
         entry = models.setdefault(model, empty())
         entry["turns"] += 1
-        entry["input_tokens"] += tokens.get("input", 0)
-        entry["output_tokens"] += tokens.get("output", 0)
-        entry["cache_read_tokens"] += tokens.get("cache_read", 0)
+        entry["input_tokens"] += tokens.get("input", 0) or 0
+        entry["output_tokens"] += tokens.get("output", 0) or 0
+        entry["cache_read_tokens"] += tokens.get("cache_read", 0) or 0
         entry["cache_write_tokens"] += (
-            tokens.get("cache_write_5m", 0) + tokens.get("cache_write_1h", 0)
+            (tokens.get("cache_write_5m", 0) or 0) + (tokens.get("cache_write_1h", 0) or 0)
         )
         entry["total_tokens"] = (
             entry["input_tokens"] + entry["output_tokens"]
@@ -111,7 +115,8 @@ for entry in models.values():
 
 out = root / ".claude" / "costs.json"
 out.parent.mkdir(parents=True, exist_ok=True)
-with open(out.with_name(".costs.json.lock"), "w") as lockf:
+lock_path = out.with_name(".costs.json.lock")
+with open(lock_path, "a") as lockf:
     fcntl.flock(lockf, fcntl.LOCK_EX)
     try:
         state = {}
