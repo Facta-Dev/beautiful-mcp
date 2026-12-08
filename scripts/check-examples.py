@@ -292,16 +292,16 @@ def run_cargo(crate: Path) -> Tuple[int, str, str]:
     return result.returncode, result.stdout, result.stderr
 
 
-def load_harness(root: Path) -> Tuple[Dict[str, Any], List[Problem]]:
+def load_harness(root: Path) -> Tuple[Optional[Dict[str, Any]], List[Problem]]:
     path = root / HARNESS
     if not path.exists():
         return {}, []
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as exc:
-        return {}, [Problem(HARNESS.as_posix(), getattr(exc, "lineno", 1), "error", "invalid JSON: %s" % exc)]
+        return None, [Problem(HARNESS.as_posix(), getattr(exc, "lineno", 1), "error", "invalid JSON: %s" % exc)]
     if not isinstance(data, dict):
-        return {}, [Problem(HARNESS.as_posix(), 1, "error", "top level must be an object")]
+        return None, [Problem(HARNESS.as_posix(), 1, "error", "top level must be an object")]
     return data, []
 
 
@@ -309,6 +309,8 @@ def check_repo(root: Path) -> Tuple[List[Problem], int, int]:
     """Return (problems, compiled block count, skipped block count)."""
     root = Path(root)
     harness, problems = load_harness(root)
+    if harness is None:
+        return problems, 0, 0
     blocks: List[Block] = []
     for path in doc_files(root):
         blocks.extend(find_blocks(root, path))

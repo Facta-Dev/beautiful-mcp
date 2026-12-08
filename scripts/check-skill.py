@@ -499,7 +499,7 @@ class Checker:
             return None
         try:
             text = path.read_text(encoding="utf-8")
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             self.add(path, 1, "cannot read file: %s" % exc)
             return None
         if text.startswith("\ufeff"):
@@ -1238,7 +1238,7 @@ def _is_relative(url: str) -> bool:
 def _json_key_line(path: Path, key: str) -> int:
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return 1
     match = re.search(r'^\s*"%s"\s*:' % re.escape(key), text, re.M)
     if not match:

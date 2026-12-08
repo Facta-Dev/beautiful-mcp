@@ -40,6 +40,9 @@ has_i() { printf '%s' "$cmd" | grep -Eiq -- "$1"; }
 RM_RF='rm[[:space:]]+-[A-Za-z]*([rR][A-Za-z]*f|f[A-Za-z]*[rR])[A-Za-z]*[[:space:]]+'
 # end-of-token: whitespace, JSON-escaped newline, a quote, ':', or end
 T='([[:space:]]|\\n|"|:|$)'
+# branch-ref terminator: excludes ':' so `main:feature` (main as the source
+# ref of a refspec push) is not mistaken for a push to main/master.
+TNB='([[:space:]]|\\n|"|$)'
 # optional JSON-escaped quote hugging a quoted target
 Q='(\\")?'
 
@@ -54,7 +57,7 @@ if has "${RM_RF}${Q}"'(/(etc|usr|var|bin|lib|opt|boot|dev|home|root|Users)(/[^[:
 fi
 
 # git push --force / -f to main or master (--force-with-lease is only a warn).
-if has 'git[[:space:]]+push[[:space:]]' && has "(main|master)${T}" \
+if has 'git[[:space:]]+push[[:space:]]' && has "(main|master)${TNB}" \
    && has "(\\-\\-force${T}|[[:space:]]-f${T})" \
    && ! has '\-\-force-with-lease'; then
   echo "guard-bash: BLOCKED — force-push to main/master violates the append-only history rule." >&2
@@ -67,8 +70,9 @@ if has 'chmod[[:space:]]+-R[[:space:]]+777'; then
   exit 2
 fi
 
-# dd writing straight to a device node
-if has 'dd[[:space:]][^|;]*of=/dev/'; then
+# dd writing straight to a device node (pseudo-devices like /dev/null,
+# /dev/stdout, /dev/stderr and /dev/fd/* are harmless sinks, not raw devices)
+if has 'dd[[:space:]][^|;]*of=/dev/' && ! has 'dd[[:space:]][^|;]*of=/dev/(null|stdout|stderr|fd/)'; then
   echo "guard-bash: BLOCKED — dd of=/dev/* overwrites a raw device." >&2
   exit 2
 fi

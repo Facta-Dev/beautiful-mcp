@@ -76,13 +76,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
     root = args.root.resolve()
-    manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
-    out = args.out or root / "dist" / (
-        "%s-%s.zip" % (manifest["name"], manifest["version"])
-    )
     try:
+        manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+        out = args.out or root / "dist" / (
+            "%s-%s.zip" % (manifest["name"], manifest["version"])
+        )
         files = build(root, out)
-    except (FileNotFoundError, KeyError) as exc:
+    except (FileNotFoundError, KeyError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         print("package-openai-plugin: %s" % exc, file=sys.stderr)
         return 1
     print("Wrote %s (%d files)" % (out, len(files)))
