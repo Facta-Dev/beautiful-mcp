@@ -4,6 +4,17 @@ All notable changes to this project are listed here. Versions follow
 [Semantic Versioning](https://semver.org/), and the version lives in
 `.claude-plugin/plugin.json`.
 
+## 2026-12-14
+
+### Changed
+
+- The series registry sweep: the implementation registry was updated to the
+  twenty-one-companion series — README and the cross-repo 1:n rule
+  (`.claude/rules/playbooks.md`) now count twenty-one Beautiful repositories,
+  adding beautiful-devops-cli, beautiful-devops-extension, and
+  beautiful-devops-mobile to the Siblings list.
+- Established the changelog convention: every change to this repository ships a dated entry here in the same change; README.md carries the synthesis and link.
+
 ## [Unreleased]
 
 - Added an Open Code Review (`ocr`) pre-pass to the `review` skill: `ocr delegate preview|rule` selects the reviewable files and seeds the rule set, and a native `ocr review --model <tier>` pass can fold its line-level findings into the verdict.

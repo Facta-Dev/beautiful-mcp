@@ -28,6 +28,10 @@ and any other agent that reads the Agent Skills format. The three skills teach
 and enforce the Rust MCP + Code Mode contract; they are not the product itself
 — no MCP server ships in this repository.
 
+### Changelog
+
+Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the implementation registry was swept to the twenty-one-companion series (the Siblings list and cross-repo rule now count twenty-one, adding beautiful-devops-cli, beautiful-devops-extension and beautiful-devops-mobile).
+
 ## The playbooks
 
 These skills are the runnable, machine-checked enforcement of the

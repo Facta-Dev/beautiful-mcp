@@ -24,3 +24,7 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 
+## Changelog
+
+Every change to this repository ships a dated entry in [CHANGELOG.md](CHANGELOG.md) in the same change, once its work is finished (Keep a Changelog format, newest first). [README.md](README.md) links the changelog and carries a short synthesis of what the latest change did and what it is for.
+
