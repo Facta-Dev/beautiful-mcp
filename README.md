@@ -26,11 +26,13 @@ runtimes in Rust**:
 They work with Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI,
 and any other agent that reads the Agent Skills format. The three skills teach
 and enforce the Rust MCP + Code Mode contract; they are not the product itself
-— no MCP server ships in this repository.
+— no MCP server ships in this repository. Some agents in this pack are
+Facta-Dev customizations of ei2 methodology agents
+(https://facta.dev/products/ei2), used under their MIT license.
 
 ### Changelog
 
-Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the implementation registry was swept to the twenty-one-companion series (the Siblings list and cross-repo rule now count twenty-one, adding beautiful-devops-cli, beautiful-devops-extension and beautiful-devops-mobile).
+Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the implementation registry was swept to the twenty-one-companion series (the Siblings list and cross-repo rule now count twenty-one, adding beautiful-devops-cli, beautiful-devops-extension and beautiful-devops-mobile), and the pack gained the `tool-surface-reviewer` agent — an ei2 methodology agent adapted to this pack's mcp-review contract.
 
 ## The playbooks
 

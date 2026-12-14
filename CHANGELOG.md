@@ -14,6 +14,7 @@ All notable changes to this project are listed here. Versions follow
   adding beautiful-devops-cli, beautiful-devops-extension, and
   beautiful-devops-mobile to the Siblings list.
 - Established the changelog convention: every change to this repository ships a dated entry here in the same change; README.md carries the synthesis and link.
+- Added the `tool-surface-reviewer` agent (`.claude/agents/backend/`), a Facta-Dev customization of the ei2 `gar-tool-using` methodology agent (https://facta.dev/products/ei2, MIT) re-anchored to the pack's mcp-review contract: ToolSpec field completeness, effect classes, idempotency keys, the §4.2 outcome map and §18 anti-patterns.
 
 ## [Unreleased]
 
