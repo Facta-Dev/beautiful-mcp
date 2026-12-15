@@ -9,7 +9,8 @@
     {
       "name": "beautiful-mcp",
       "source": "./",
-      "description": "Skills that teach Claude to build, review, and port MCP tools and Code Mode runtimes in Rust, distilled from the facta MCP + Code Mode playbook, plus a drop-in clippy config."
+      "description": "Skills that teach Claude to build, review, and port MCP tools and Code Mode runtimes in Rust, distilled from the facta MCP + Code Mode playbook, plus a drop-in clippy config.",
+      "version": "0.1.2"
     }
   ]
 }
